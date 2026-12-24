@@ -170,5 +170,193 @@
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
     "logout": "Log Out"
+  },
+  "admin": {
+    "brandTag": "DIAPILOT ADMIN",
+    "title": "Admin panel",
+    "nav": {
+      "overview": "Overview",
+      "services": "Services",
+      "articles": "Articles",
+      "users": "Users"
+    },
+    "roles": {
+      "guest": "Guest",
+      "patient": "Patient",
+      "clinical_reviewer": "Clinical reviewer",
+      "admin": "Admin"
+    },
+    "status": {
+      "all": "All",
+      "draft": "Draft",
+      "pending_approval": "In review",
+      "approved": "Published",
+      "retired": "Retired"
+    },
+    "types": {
+      "service": "Service",
+      "article": "Article"
+    },
+    "signedInAs": "{name} · {role}",
+    "exit": "Back to app",
+    "mock": {
+      "title": "Mock session",
+      "description": "Demo data saved in this browser only. Nothing is sent to the server.",
+      "viewAs": "View as",
+      "reset": "Reset demo data",
+      "resetDone": "Demo data reset"
+    },
+    "overview": {
+      "services": "Services",
+      "articles": "Articles",
+      "waitingReview": "Waiting for review",
+      "waitingReviewEmpty": "Nothing is waiting for review.",
+      "returned": "Returned with notes",
+      "viewAll": "View all"
+    },
+    "list": {
+      "searchServices": "Search services",
+      "searchArticles": "Search articles",
+      "newService": "New service",
+      "newArticle": "New article",
+      "empty": "Nothing here yet",
+      "emptyHint": "Try a different search or status.",
+      "loadError": "Couldn't load content.",
+      "retry": "Try again",
+      "updated": "Updated {date}",
+      "version": "v{version}",
+      "count": "{count, plural, one {# item} other {# items}}"
+    },
+    "editor": {
+      "newService": "New service",
+      "editService": "Edit service",
+      "newArticle": "New article",
+      "editArticle": "Edit article",
+      "details": "Details",
+      "language": "Content language",
+      "arabic": "العربية",
+      "english": "English",
+      "preview": "Preview",
+      "save": "Save draft",
+      "create": "Create draft",
+      "saved": "Draft saved",
+      "created": "Draft created",
+      "unsaved": "Save your changes before changing the status.",
+      "notFound": "This item doesn't exist or was removed.",
+      "reviewNote": "Reviewer note",
+      "reviewedBy": "Reviewed {date}",
+      "readOnly": {
+        "pending_approval": "In review. Content is locked until a reviewer approves it or returns it.",
+        "approved": "Published. Content can't be edited; retire it to take it down.",
+        "retired": "Retired. Kept for the record and hidden from the app.",
+        "noPermission": "Your role can review this content but not edit it."
+      },
+      "meta": {
+        "status": "Status",
+        "version": "Version",
+        "updated": "Updated",
+        "published": "Published"
+      }
+    },
+    "fields": {
+      "slug": "Slug",
+      "slugHelp": "Lowercase letters, numbers and dashes. Used in the page link.",
+      "bookingUrl": "Official booking link",
+      "name": "Name",
+      "description": "Description",
+      "targetAudience": "Target audience",
+      "topics": "Topics",
+      "topicsHelp": "One topic per line.",
+      "location": "Location",
+      "workingHours": "Working hours",
+      "contact": "Contact",
+      "bookingInstructions": "Booking instructions",
+      "title": "Title",
+      "category": "Category",
+      "summary": "Summary",
+      "body": "Article body",
+      "readTime": "Reading time (minutes)"
+    },
+    "validation": {
+      "required": "Required",
+      "slug": "Use lowercase letters, numbers and dashes only.",
+      "url": "Enter a full link starting with https://",
+      "readTime": "Enter a number from 1 to 60."
+    },
+    "actions": {
+      "submit": "Submit for review",
+      "approve": "Approve & publish",
+      "return": "Return to draft",
+      "retire": "Retire"
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "submit": {
+        "title": "Submit for review?",
+        "description": "A clinical reviewer will check it. You can't edit it while it's in review."
+      },
+      "approve": {
+        "title": "Approve and publish?",
+        "description": "It will appear in the app in Arabic and English."
+      },
+      "return": {
+        "title": "Return to draft?",
+        "description": "Tell the author what to change.",
+        "notePlaceholder": "What needs to change?"
+      },
+      "retire": {
+        "title": "Retire this item?",
+        "description": "It will be removed from the app. The record is kept."
+      }
+    },
+    "done": {
+      "submit": "Submitted for review",
+      "approve": "Published",
+      "return": "Returned to draft",
+      "retire": "Retired"
+    },
+    "preview": {
+      "title": "Preview",
+      "close": "Close preview",
+      "hint": "Unsaved changes included",
+      "readTime": "{minutes} min read"
+    },
+    "users": {
+      "title": "Users & roles",
+      "subtitle": "Roles follow the user ID, not the sign-in method",
+      "search": "Search by name, email or ID",
+      "you": "You",
+      "userId": "User ID",
+      "signIn": "Sign-in",
+      "methods": {
+        "email": "Email",
+        "nafath": "NAFATH",
+        "anonymous": "Guest"
+      },
+      "changeRole": "Change role",
+      "changeRoleFor": "Choose a role for {name}.",
+      "saveRole": "Save role",
+      "roleUpdated": "Role updated",
+      "guestNote": "Guests aren't listed. They have no account to assign a role to.",
+      "empty": "No users match your search."
+    },
+    "noAccess": {
+      "title": "Staff only",
+      "description": "You need an Admin or Clinical reviewer role to open the admin panel.",
+      "adminOnlyTitle": "Admins only",
+      "adminOnlyDescription": "Only admins can manage users and roles."
+    },
+    "errors": {
+      "not_found": "This item doesn't exist or was removed.",
+      "forbidden": "Your role isn't allowed to do this.",
+      "invalid_transition": "This item's status has changed. Refresh and try again.",
+      "slug_taken": "Another item already uses this slug.",
+      "self_role_change": "You can't change your own role.",
+      "generic": "Something went wrong. Try again."
+    },
+    "entry": {
+      "title": "Admin panel",
+      "description": "Manage services, articles and roles"
+    }
   }
 }

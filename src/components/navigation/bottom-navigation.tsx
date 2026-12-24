@@ -3,20 +3,31 @@
 import * as React from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
-import { MessageSquare, LayoutGrid, User } from "lucide-react";
+import { MessageSquare, LayoutGrid, User, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+export interface BottomNavigationTab {
+  key: string;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  exactMatch?: boolean;
+}
+
 export interface BottomNavigationProps {
+  /** Defaults to the patient app tabs (chat, services, profile). */
+  tabs?: BottomNavigationTab[];
   className?: string;
 }
 
 export const BottomNavigation: React.FC<BottomNavigationProps> = ({
+  tabs: customTabs,
   className,
 }) => {
   const pathname = usePathname();
   const t = useTranslations("nav");
 
-  const tabs = [
+  const defaultTabs: BottomNavigationTab[] = [
     {
       key: "chat",
       label: t("chat"),
@@ -39,6 +50,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
       exactMatch: false,
     },
   ];
+  const tabs = customTabs ?? defaultTabs;
 
   return (
     <nav
@@ -51,8 +63,8 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
       <div className="flex items-center justify-around max-w-md mx-auto">
         {tabs.map((tab) => {
           const isActive =
-            tab.href === "/"
-              ? pathname === "/"
+            tab.href === "/" || tab.exactMatch
+              ? pathname === tab.href
               : pathname.startsWith(tab.href);
           const Icon = tab.icon;
 
