@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { isAdminMockEnabled, isStaffRole, roleFromClaims } from "@/lib/auth/roles";
 
 // Routes accessible by anyone without authentication
 const PUBLIC_ROUTES = [
@@ -69,6 +70,15 @@ export async function updateSession(request: NextRequest, response?: NextRespons
     (route) => pathWithoutLocale === route || pathWithoutLocale.startsWith(`${route}/`)
   );
   const isPublicRoute = PUBLIC_ROUTES.some((route) => pathWithoutLocale === route);
+
+  // Admin panel: staff roles only (app_role JWT claim). The backend enforces the same rule;
+  // this guard is a convenience. Mock mode (dev) skips it and uses mock staff users.
+  if (pathWithoutLocale === "/admin" || pathWithoutLocale.startsWith("/admin/")) {
+    if (isAdminMockEnabled()) return supabaseResponse;
+    if (!user) return createRedirect("/login");
+    const { data } = await supabase.auth.getClaims();
+    return isStaffRole(roleFromClaims(data?.claims)) ? supabaseResponse : createRedirect("/chat");
+  }
 
   // CASE 1: User is an authenticated patient (full account)
   if (user && !user.is_anonymous) {

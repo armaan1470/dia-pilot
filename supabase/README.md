@@ -1,0 +1,29 @@
+# Supabase
+
+SQL for the Supabase project (auth users, `profiles`, roles). Files in `migrations/` run in filename order.
+
+> `public.profiles` was created in the dashboard during Phase 1 and is not yet captured here (see Phase 2 task 1.2).
+
+## Applying a migration
+
+Supabase dashboard → **SQL Editor** → paste the file → **Run**. Migrations are safe to re-run.
+
+## `20261022000000_user_roles.sql` — RBAC (Phase 2 / WS1.1)
+
+Creates `public.user_roles` and `public.custom_access_token_hook`, which adds an `app_role` claim to every JWT:
+
+| Session | `app_role` |
+|---|---|
+| Anonymous (`is_anonymous = true`) | `guest` |
+| Row in `user_roles` | `admin` / `clinical_reviewer` / `patient` |
+| No row | `patient` |
+
+After running the SQL, turn the hook on (this can't be done in SQL):
+**Authentication → Hooks → Customize Access Token (JWT) Claims → Postgres → `public` / `custom_access_token_hook` → Enable.**
+
+Existing sessions pick up the claim on their next token refresh (up to 1 hour); sign out and back in to see it immediately.
+
+Rules:
+- Roles are keyed on user ID only, never email or sign-in method (plan D0).
+- Clients (`anon`, `authenticated`) cannot read or write `user_roles`. Roles are granted with the service role only.
+- Read the role from the `app_role` JWT claim, never from `user_metadata`.
