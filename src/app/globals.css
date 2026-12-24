@@ -2,6 +2,34 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* rtl:/ltr: follow the nearest dir attribute, so an LTR block inside an RTL page (e.g. the
+   admin's English preview) mirrors correctly. Falls back to Tailwind's default selectors. */
+@custom-variant rtl {
+  @supports selector(:dir(rtl)) {
+    &:where(:dir(rtl)) {
+      @slot;
+    }
+  }
+  @supports not selector(:dir(rtl)) {
+    &:where([dir="rtl"], [dir="rtl"] *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant ltr {
+  @supports selector(:dir(ltr)) {
+    &:where(:dir(ltr)) {
+      @slot;
+    }
+  }
+  @supports not selector(:dir(ltr)) {
+    &:where([dir="ltr"], [dir="ltr"] *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
