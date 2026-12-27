@@ -8,7 +8,7 @@ import { ChatBubbleUser } from "@/components/chat/chat-bubble-user";
 import { ChatBubbleAI } from "@/components/chat/chat-bubble-ai";
 import { SuggestionChip } from "@/components/chat/suggestion-chip";
 import { TypingIndicator } from "@/components/chat/typing-indicator";
-import { Send, ChevronRight } from "lucide-react";
+import { Send, ChevronRight, Plus } from "lucide-react";
 import { useChatMutation } from "@/hooks/queries/use-chat";
 
 interface Message {
@@ -40,6 +40,15 @@ export default function ChatScreen() {
   React.useEffect(() => {
     scrollToBottom();
   }, [messages, isTyping]);
+
+  const handleNewConversation = () => {
+    if (chatMutation.isPending) return;
+    chatMutation.reset();
+    conversationIdRef.current = undefined;
+    nextMessageIdRef.current = 0;
+    setMessages([]);
+    setInput("");
+  };
 
   const handleSendMessage = async (textToSend?: string) => {
     const messageText = (textToSend ?? input).trim();
@@ -97,14 +106,29 @@ export default function ChatScreen() {
           </h1>
         </div>
 
-        <div className="w-11 h-11 rounded-full bg-[#003989A6] p-1 flex items-center justify-center">
-          <Image
-            src="/mascots/Robo head.png"
-            alt="DiaPilot Assistant"
-            width={34}
-            height={34}
-            className="object-contain mb-1"
-          />
+        <div className="flex items-center gap-2.5">
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={handleNewConversation}
+              aria-label={t("newConversation")}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition-all active:scale-95 cursor-pointer disabled:opacity-40"
+              disabled={isTyping}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{t("newConversation")}</span>
+            </button>
+          )}
+
+          <div className="w-11 h-11 rounded-full bg-[#003989A6] p-1 flex items-center justify-center">
+            <Image
+              src="/mascots/Robo head.png"
+              alt=""
+              width={34}
+              height={34}
+              className="object-contain mb-1"
+            />
+          </div>
         </div>
       </div>
 
@@ -117,7 +141,7 @@ export default function ChatScreen() {
             <div className="relative size-[100px] rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,#4794FF_0%,#091A32_100%)] flex items-center justify-center animate-pulse">
               <Image
                 src="/mascots/Robo head.png"
-                alt="DiaPilot Mascot"
+                alt=""
                 width={76}
                 height={76}
                 className="object-contain mb-1.5"

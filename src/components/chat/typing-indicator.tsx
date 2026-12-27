@@ -21,7 +21,7 @@ export const TypingIndicator: React.FC<TypingIndicatorProps> = ({
       <div className="w-8 h-8 rounded-full bg-cyan-950/80 border border-cyan-700/50 p-1 flex-shrink-0 flex items-center justify-center overflow-hidden shadow-sm">
         <Image
           src="/mascots/Robo head.png"
-          alt="DiaPilot AI"
+          alt=""
           width={24}
           height={24}
           className="object-contain"
