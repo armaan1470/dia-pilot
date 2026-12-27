@@ -1,14 +1,16 @@
 # DiaPilot: Project Status and Work Split
 
-> Updated: 27 December 2026 · Branch: `backend-int`
-> For Armaan (UI, Supabase, login) and Ahmad (backend and APIs).
+> Updated: 27 December 2026 · Branch: `feat/admin-api-frontend`
+> For Armaan, who is finishing Phase 2, and Ahmad (backend and APIs).
+>
+> **Armaan: start with section 3.** It lists everything left in Phase 2. Section 5 lists what is already done, so you don't need to redo it.
 
 ## 1. Summary
 
 - **Phase 1** (patient app) was demoed and the client approved it.
-- **Phase 2** is the admin panel plus the roles behind it. The admin screens are built, but they run on demo data only.
+- **Phase 2** is the admin panel plus the roles behind it. The admin panel, chat and article page are now connected to the backend APIs. **This is built but not deployed.** What is left is in section 3.
 - **Login works again.** The Supabase project was paused and has been restored.
-- **Roles are live.** Every login token now contains `app_role`, so Ahmad can start on backend role checks (section 3).
+- **Roles are live.** Every login token now contains `app_role`, and the new backend checks it.
 - **NAFATH login is postponed** by the client. We keep the current email + password login.
 - **Phase 3** (AI safety rules, analytics, CI/CD, monitoring) has not started.
 
@@ -18,28 +20,63 @@
 |---|---|
 | All screens and components, Arabic/English text, RTL | **Armaan** |
 | Supabase: project, tables, security rules, login, registration, guest mode, roles | **Armaan** |
-| NestJS backend (`diapilot` repo), admin and article APIs, chat API | **Ahmad** |
-| Next.js API routes (`src/app/api/*`) and API clients (`src/lib/api/*`) | **Ahmad** |
+| Finishing Phase 2: users API, real login test, release (section 3) | **Armaan** |
+| NestJS backend (`diapilot-ai-service` repo): login checks, content and chat APIs | **Ahmad** (built) |
+| Next.js API routes (`src/app/api/*`) and API clients (`src/lib/api/*`) | **Ahmad** (built) |
 | Phase 3 safety engine and analytics APIs | **Ahmad** |
 
 If a screen needs data that has no API yet, agree on the fields first, then build it against mock data in `src/lib/mocks/`.
 
-## 3. For Ahmad: what you can use now, and what we need
+## 3. Armaan: what is left to finish Phase 2
 
-**Ready to use**
+The code is on two branches:
 
-- Read the role from the top-level `app_role` claim in the Supabase access token. Values: `guest`, `patient`, `clinical_reviewer`, `admin`. Please don't read it from `user_metadata`, which users can change.
-- Real sign-ins returned the right value for an Admin, a Clinical Reviewer and a guest.
-- A role change reaches the token at the next refresh, up to 1 hour later, or after signing out and in.
-- One Admin and one Clinical Reviewer account exist for testing. Ask Armaan for access.
+| Repo | Branch |
+|---|---|
+| `dia-pilot` (frontend) | `feat/admin-api-frontend`, which already includes your `backend-int` work |
+| `diapilot-ai-service` (backend) | `feat/admin-api` |
 
-**Needed from you**
+Ask Ahmad for access to the backend repo and its env values. The backend `README.md` covers setup and lists every endpoint.
 
-- [ ] **Service details.** The services API returns 10 services, but location, working hours, contact and booking are empty for all of them.
-- [ ] **Documents screen.** Decide with Armaan whether it should list articles. Items do nothing when tapped, and nothing links to the article page.
-- [ ] **Chat rating API**, so 👍 / 👎 can be added.
-- [ ] **Chat history**, if conversations should survive a refresh. Agree on the fields with Armaan.
-- [ ] **Appointments and health records.** Both screens now show empty states. Tell Armaan if an API is planned.
+### 3.1 Test with real logins
+
+So far the connected version was only tested with a stand-in login server.
+
+1. In the backend `.env`, set `SUPABASE_URL` to our Supabase project. Without it, chat and admin answer 503.
+2. Run `npm run migration:run`, then start the backend.
+3. In the frontend, set `DIAPILOT_API_URL=http://127.0.0.1:3002` and `NEXT_PUBLIC_ADMIN_MOCK=false`.
+4. Check each role:
+
+- [ ] **Admin:** create an article, submit it, edit a published one, retire one.
+- [ ] **Clinical Reviewer:** approve one item and return another with a note.
+- [ ] **Patient and guest:** chat works, `/admin` is blocked, and only approved content is visible.
+- [ ] **Signed out:** chat and admin are refused.
+
+### 3.2 Build the user list and role changes
+
+The Users screen is finished but works in demo mode only, because the backend has no user endpoints.
+
+- [ ] **Backend:** add an endpoint to list and search users, and one to change a user's role. Follow the controllers in `src/admin/` and allow the `admin` role only.
+- [ ] Both need the Supabase **service role** key, because `user_roles` can't be read or written by normal users. Keep it in the backend environment only. Never put it in the frontend or in git.
+- [ ] Set `granted_by` when a role changes, and don't let admins change their own role.
+- [ ] **Frontend:** replace the two `userManagementMissing` entries in `src/lib/api/admin-http.ts`. The expected data is `AdminUser` in `src/lib/admin/types.ts`; demo versions are in `src/lib/mocks/admin-api.ts`.
+- [ ] Remove the `isAdminMockEnabled()` check from `canManageUsers` in `src/lib/admin/workflow.ts` so the screen appears.
+
+A role change reaches the user's token at the next refresh, up to 1 hour later, or after signing out and in.
+
+### 3.3 Show published articles to patients
+
+- [ ] Nothing links to the article page yet. List articles on the Documents screen with `useArticles()` from `src/hooks/queries/use-articles.ts`, and link each to `/knowledge/<slug>`. Otherwise, remove the tap styling from the sample items.
+
+### 3.4 Release
+
+Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `main` early: if Render deploys it automatically, chat stops working on the live app.
+
+1. Set `SUPABASE_URL` on Render.
+2. Check Render's start command. The build creates `dist/src/main.js`; `npm run start:prod` now points to it.
+3. Run the database migration on the live database.
+4. Release the backend and frontend together, with `NEXT_PUBLIC_ADMIN_MOCK` off.
+5. Check that the live services are approved. Patients only see approved items.
 
 ## 4. Current status
 
@@ -48,18 +85,29 @@ If a screen needs data that has no API yet, agree on the fields first, then buil
 | Splash, language, onboarding | Built | |
 | Login | Working | Checked with a real account in both languages. "Forgot password" is postponed |
 | Registration, guest mode | Built | Registration was checked with simulated Supabase replies; both still need a real run in the app |
-| AI chat | Built, uses the real backend | Has copy and "New chat". No rating. Messages are lost on refresh |
+| AI chat | Built, uses the real backend | Sends the login token. Has copy and "New chat". No rating. Messages are lost on refresh |
 | Services list and detail | Built, uses the real backend | Loading, error with retry, no results and not found are all handled |
 | Documents (`/knowledge`, `/documents`) | Static | Sample files. Items do nothing when tapped |
-| Article detail (`/knowledge/[articleId]`) | Mock data | An unknown article shows "not found" |
+| Article detail (`/knowledge/[articleId]`) | Reads the articles API | Shows "not found" until articles are published. No screen links to it yet (3.3) |
 | Appointments, health records | Empty states | Invented data removed; waiting for real data |
 | Notifications, privacy | Static | Switches are not saved. "Request deletion" does nothing |
 | Help | Static | Contact details are not confirmed (section 8) |
 | Profile | Real data | Invented numbers removed |
-| Admin panel (`/admin`) | Screens built | Mock data, stored in the browser only |
+| Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles and approval use the API. Users is demo only (3.2) |
 | Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat |
 
 ## 5. Done since 26 December
+
+**Backend and API connection (Ahmad)**
+
+- The backend checks the login token and `app_role` on every protected endpoint. `/chat` now needs a login; guests can use it.
+- Added APIs for services, articles, status counts and the review steps.
+- Connected the admin panel, chat and the article page to them.
+- Editing a published item makes a draft copy. Patients keep seeing the approved version until the edit is approved.
+- Demo mode still works, so admin screens can be designed without a backend or login.
+- Removed the temporary "Demo data" notice and the signed-in role workaround, because the panel now uses the real API.
+- Fixed the backend `start:prod` command, which pointed to a file the build doesn't create.
+- Tested in a browser with a stand-in login server, before your latest changes were merged in. Type check, lint, build and backend tests pass on the merged version.
 
 **Supabase and login**
 
@@ -73,8 +121,7 @@ If a screen needs data that has no API yet, agree on the fields first, then buil
 **Admin panel**
 
 - Tested the real login with mock mode off.
-- Admin actions now use the signed-in person's role. Before, a real reviewer could not approve or return content.
-- With mock mode off, every admin screen shows a "Demo data" notice, because nothing is saved to a server yet. Don't give real staff access until the APIs are connected.
+- Don't give real staff access until section 3 is finished.
 
 **UI**
 
@@ -84,7 +131,9 @@ If a screen needs data that has no API yet, agree on the fields first, then buil
 - Added loading, empty and error states, a "page not found" screen and an error screen.
 - `pnpm lint` reports 0 problems.
 
-## 6. Armaan: what is left
+## 6. Armaan: other open items
+
+These are app and login tasks outside the admin panel.
 
 - [ ] Test registration, guest mode and chat with real accounts.
 - [ ] Check that a guest who registers gets the `patient` role straight away. The token may keep `guest` until it refreshes.
@@ -99,19 +148,22 @@ If email confirmation is ever turned on, registration will also need a "check yo
 
 ## 7. Ahmad: what is left
 
-1. Check the login token and role in the backend, and protect `/chat`, which is open to anyone today. **Roles are ready, so this can start now.**
-2. Build the services, articles, approval and user-role APIs.
-3. Connect the admin panel and the article pages to them, by replacing the mock data inside `src/lib/api/admin.ts`. Please agree with Armaan before changing the types in `src/lib/admin/types.ts`. Once no demo data is left, remove `DemoDataNotice` from `src/components/admin/admin-screen.tsx` and `setSignedInActor` from `src/lib/admin/mock-session.ts` and `admin-guard.tsx`.
-4. Add the chat rating API.
-5. Start Phase 3: intent and risk classification, then the configurable safety-rules engine.
+These are not needed to finish the admin panel.
 
-Content moves through: **Draft → In review → Published → Retired** (`draft`, `pending_approval`, `approved`, `retired` in the code). A reviewer can also return it to draft with a note. For now, admins can't approve and reviewers can't edit; the client has not confirmed this rule.
+- [ ] **Chat rating API**, so 👍 / 👎 can be added.
+- [ ] **Chat history**, if conversations should survive a refresh. Agree on the fields with Armaan.
+- [ ] **Service details.** Location, working hours, contact and booking are empty for all 10 services. The text must come from the client; it can then be added in the admin panel.
+- [ ] **Appointments and health records.** Tell Armaan if an API is planned.
+- [ ] **Phase 3:** intent and risk classification, then the configurable safety-rules engine.
+
+**How content approval works:** Draft → In review → Published → Retired (`draft`, `pending_approval`, `approved`, `retired` in the code). A reviewer can also return it to draft with a note. For now, admins can't approve and reviewers can't edit; the client has not confirmed this rule.
 
 ## 8. Waiting on the client
 
 - Written confirmation that NAFATH is postponed.
 - Whether error logging and the security review, both in the signed Phase 2 scope, are still wanted.
 - Who approves content, and who the first real Admin and Clinical Reviewer are.
+- Whether admins may approve content and reviewers may edit it.
 - Approved text for services, articles and consent.
 - Help screen details: phone number, support email, clinic hours, and whether there really is a "licensed nursing support team".
 
