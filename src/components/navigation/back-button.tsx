@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import { ChevronLeft } from "lucide-react";
 import { IconButton } from "@/components/buttons/icon-button";
@@ -20,6 +21,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
   variantStyle = "glass",
 }) => {
   const router = useRouter();
+  const t = useTranslations("common");
 
   const handleBack = () => {
     if (onClick) {
@@ -30,9 +32,9 @@ export const BackButton: React.FC<BackButtonProps> = ({
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
     } else if (fallbackHref) {
-      router.push(fallbackHref as any);
+      router.push(fallbackHref);
     } else {
-      router.push("/chat" as any);
+      router.push("/chat");
     }
   };
 
@@ -43,7 +45,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
       variantStyle={variantStyle}
       size="md"
       className={cn("flex-shrink-0 cursor-pointer", className)}
-      aria-label="Go Back"
+      aria-label={t("back")}
     />
   );
 };

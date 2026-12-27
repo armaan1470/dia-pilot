@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "@/i18n/routing";
+import { localeNames } from "@/i18n/locale-names";
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/navigation/page-header";
 import { PrimaryButton } from "@/components/buttons/primary-button";
@@ -15,7 +16,7 @@ import {
   DrawerFooter,
 } from "@/components/ui/drawer";
 import { CustomCheckbox } from "@/components/ui/custom-checkbox";
-import { Check, Info, ArrowRight } from "lucide-react";
+import { Info, ArrowRight } from "lucide-react";
 import { AppleEmoji } from "@/components/ui/apple-emoji";
 import { cn } from "@/lib/utils";
 
@@ -23,14 +24,14 @@ import { cn } from "@/lib/utils";
 export default function LanguageScreen() {
 
   const router = useRouter();
-  const currentLocale = useLocale();
+  const currentLocale = useLocale() as "ar" | "en";
   const t = useTranslations("language");
-  const isRtl = currentLocale === "ar";
+  const tCommon = useTranslations("common");
 
 
 
   const [selectedLocale, setSelectedLocale] = React.useState<"ar" | "en">(
-    currentLocale as "ar" | "en"
+    currentLocale
   );
   const [showConfirmDrawer, setShowConfirmDrawer] = React.useState(false);
   const [showSuccessDrawer, setShowSuccessDrawer] = React.useState(false);
@@ -70,7 +71,7 @@ export default function LanguageScreen() {
         <PageHeader
           title={t("title")}
           subtitle={t("subtitle")}
-          brandTag={isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+          brandTag={tCommon("brandTag")}
           showBack={true}
           fallbackHref="/profile"
           theme="cyan"
@@ -129,10 +130,10 @@ export default function LanguageScreen() {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-base font-bold text-white leading-tight">
-                    English
+                    {localeNames.en}
                   </span>
                   <span className="text-xs text-slate-400 mt-0.5 font-normal">
-                    English
+                    {localeNames.en}
                   </span>
                 </div>
               </div>
@@ -157,10 +158,10 @@ export default function LanguageScreen() {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-base font-bold text-white leading-tight">
-                    {isRtl ? "العربية" : "Arabic"}
+                    {t("arabic")}
                   </span>
                   <span className="text-xs text-slate-400 mt-0.5 font-normal">
-                    العربية
+                    {localeNames.ar}
                   </span>
                 </div>
               </div>
@@ -204,7 +205,7 @@ export default function LanguageScreen() {
                 />
               </div>
               <span className="text-xs text-slate-300 font-semibold mt-1.5">
-                {currentLocale === "en" ? "English" : "العربية"}
+                {localeNames[currentLocale]}
               </span>
               <span className="text-[10px] text-slate-500 font-bold uppercase">
                 {currentLocale === "en" ? "EN" : "AR"}
@@ -225,7 +226,7 @@ export default function LanguageScreen() {
                 />
               </div>
               <span className="text-xs text-brand-cyan font-bold mt-1.5">
-                {selectedLocale === "en" ? "English" : "العربية"}
+                {localeNames[selectedLocale]}
               </span>
               <span className="text-[10px] text-brand-cyan/70 font-bold uppercase">
                 {selectedLocale === "en" ? "EN" : "AR"}
@@ -238,23 +239,12 @@ export default function LanguageScreen() {
               {t("modalTitle")}
             </DrawerTitle>
             <DrawerDescription className="text-xs sm:text-sm text-slate-300 text-center max-w-xs mt-1.5 leading-relaxed">
-              {isRtl ? (
-                <>
-                  سيتم إعادة تشغيل التطبيق والتحويل إلى{" "}
-                  <span className="text-brand-cyan font-bold">
-                    {selectedLocale === "ar" ? "العربية" : "English"}
-                  </span>
-                  .
-                </>
-              ) : (
-                <>
-                  The app will restart and switch to{" "}
-                  <span className="text-brand-cyan font-bold">
-                    {selectedLocale === "ar" ? "العربية" : "English"}
-                  </span>
-                  .
-                </>
-              )}
+              {t.rich("modalDesc", {
+                lang: localeNames[selectedLocale],
+                highlight: (chunks) => (
+                  <span className="text-brand-cyan font-bold">{chunks}</span>
+                ),
+              })}
             </DrawerDescription>
           </DrawerHeader>
 
@@ -296,21 +286,12 @@ export default function LanguageScreen() {
               {t("languageUpdated")}
             </DrawerTitle>
             <DrawerDescription className="text-xs sm:text-sm text-slate-300 text-center mt-1.5">
-              {isRtl ? (
-                <>
-                  تم تعيين لغة التطبيق إلى{" "}
-                  <span className="text-brand-cyan font-bold">
-                    {selectedLocale === "ar" ? "العربية" : "English"}
-                  </span>
-                </>
-              ) : (
-                <>
-                  App language set to{" "}
-                  <span className="text-brand-cyan font-bold">
-                    {selectedLocale === "ar" ? "العربية" : "English"}
-                  </span>
-                </>
-              )}
+              {t.rich("languageSetTo", {
+                lang: localeNames[selectedLocale],
+                highlight: (chunks) => (
+                  <span className="text-brand-cyan font-bold">{chunks}</span>
+                ),
+              })}
             </DrawerDescription>
           </DrawerHeader>
         </DrawerContent>

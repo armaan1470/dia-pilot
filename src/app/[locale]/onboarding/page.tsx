@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "@/i18n/routing";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { PrimaryButton } from "@/components/buttons/primary-button";
 import { BackButton } from "@/components/navigation/back-button";
 import { ArrowRight, Bot, Stethoscope, CalendarCheck } from "lucide-react";
@@ -11,9 +11,8 @@ import { cn } from "@/lib/utils";
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const locale = useLocale();
   const t = useTranslations("onboarding");
-  const isRtl = locale === "ar";
+  const tCommon = useTranslations("common");
 
   const [currentSlide, setCurrentSlide] = React.useState(0);
 
@@ -25,7 +24,7 @@ export default function OnboardingScreen() {
       icon: Bot,
       mascot: "/mascots/image 1.png",
       accent: "from-cyan-400 to-blue-600",
-      pillBadge: isRtl ? "مساعد الذكاء الاصطناعي" : "AI Health Companion",
+      pillBadge: t("slide1Badge"),
     },
     {
       id: 2,
@@ -34,7 +33,7 @@ export default function OnboardingScreen() {
       icon: Stethoscope,
       mascot: "/mascots/Robo head.png",
       accent: "from-blue-500 to-indigo-600",
-      pillBadge: isRtl ? "خدمات طبية شاملة" : "Specialized Care Hub",
+      pillBadge: t("slide2Badge"),
     },
     {
       id: 3,
@@ -43,7 +42,7 @@ export default function OnboardingScreen() {
       icon: CalendarCheck,
       mascot: "/mascots/image 1.png",
       accent: "from-teal-400 to-cyan-600",
-      pillBadge: isRtl ? "متابعة وإرشاد مستمر" : "Continuous Guidance",
+      pillBadge: t("slide3Badge"),
     },
   ];
 
@@ -77,7 +76,7 @@ export default function OnboardingScreen() {
 
         <div className="flex items-center gap-2">
           <span className="text-xs font-extrabold tracking-widest text-brand-teal uppercase">
-            {isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+            {tCommon("brandTag")}
           </span>
         </div>
 
@@ -110,7 +109,7 @@ export default function OnboardingScreen() {
           <div className="relative w-40 sm:w-44 h-40 sm:h-44 rounded-full bg-gradient-to-tr from-brand-card via-brand-card-light to-brand-dark p-1.5 shadow-2xl border border-brand-border flex items-center justify-center">
             <Image
               src={slide.mascot}
-              alt="DiaPilot Onboarding Illustration"
+              alt=""
               width={140}
               height={140}
               className="object-contain drop-shadow-xl transition-all duration-300 transform scale-105"
@@ -142,7 +141,7 @@ export default function OnboardingScreen() {
                     ? "w-8 bg-brand-teal shadow-sm shadow-brand-teal/50"
                     : "w-2 bg-slate-700 hover:bg-slate-600"
                 )}
-                aria-label={`Slide ${idx + 1}`}
+                aria-label={t("goToSlide", { number: idx + 1 })}
               />
             ))}
           </div>

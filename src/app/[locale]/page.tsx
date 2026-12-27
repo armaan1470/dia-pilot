@@ -3,13 +3,17 @@
 import * as React from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
-import { useLocale } from "next-intl";
+import { localeNames } from "@/i18n/locale-names";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { AppleEmoji } from "@/components/ui/apple-emoji";
 
 export default function SplashScreen() {
   const locale = useLocale();
   const isRtl = locale === "ar";
+  const otherLocale = isRtl ? "en" : "ar";
+  const t = useTranslations("splash");
+  const tCommon = useTranslations("common");
 
   return (
     <div className="flex flex-col flex-1 min-h-dvh bg-diapilot-gradient text-white relative overflow-y-auto no-scrollbar select-none pb-[max(2rem,env(safe-area-inset-bottom,0px))]">
@@ -19,25 +23,25 @@ export default function SplashScreen() {
           <div className="w-8 h-8 rounded-full bg-white/20 p-0.5 flex items-center justify-center">
             <Image
               src="/mascots/Robo head.png"
-              alt="DiaPilot Mascot"
+              alt=""
               width={24}
               height={24}
               className="object-contain"
             />
           </div>
           <span className="text-xs font-extrabold tracking-[0.2em] text-white/95 uppercase font-heading">
-            {isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+            {tCommon("brandTag")}
           </span>
         </div>
 
         {/* Quick Locale Toggle Pill */}
         <Link
           href="/"
-          locale={isRtl ? "en" : "ar"}
+          locale={otherLocale}
           replace
           className="text-xs font-bold px-3.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 backdrop-blur-md transition-all active:scale-95 text-white"
         >
-          {isRtl ? "English" : "العربية"}
+          {localeNames[otherLocale]}
         </Link>
       </div>
 
@@ -45,28 +49,12 @@ export default function SplashScreen() {
       <div className="flex-1 flex flex-col px-6 pt-5 pb-6 z-10">
         {/* Hero Typography */}
         <div className="flex flex-col gap-2.5 max-w-[340px]">
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-[1.15]">
-            {isRtl ? (
-              <>
-                رفيقك الذكي لمرض
-                <br />
-                السكري
-              </>
-            ) : (
-              <>
-                Your Smart
-                <br />
-                Diabetes
-                <br />
-                Companion
-              </>
-            )}
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-[1.15] whitespace-pre-line">
+            {t("title")}
           </h1>
 
           <p className="text-xs sm:text-sm text-white/80 leading-relaxed font-normal">
-            {isRtl
-              ? "احصل على توجيهات فورية مدعومة بالذكاء الاصطناعي لمرض السكري والغدد الصماء والعناية بالقدم — في أي وقت وفي أي مكان."
-              : "Get instant AI-powered guidance for diabetes, endocrinology & foot care — anytime, anywhere."}
+            {t("subtitle")}
           </p>
 
           {/* Liquid Glassmorphism CTA Action Button */}
@@ -83,7 +71,7 @@ export default function SplashScreen() {
               )}
 
               <span className="tracking-wide">
-                {isRtl ? "ابدأ الآن" : "Get Started"}
+                {t("cta")}
               </span>
 
               {isRtl && (
@@ -107,7 +95,7 @@ export default function SplashScreen() {
             <div className="w-full h-full rounded-full bg-brand-sheet-from flex items-center justify-center overflow-hidden relative">
               <Image
                 src="/mascots/image 1.png"
-                alt="DiaPilot Doctor Robot"
+                alt=""
                 width={128}
                 height={128}
                 className="object-contain scale-110 drop-shadow-xl"

@@ -4,13 +4,17 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { localeNames } from "@/i18n/locale-names";
 import { Copy, Check, ExternalLink, Globe } from "lucide-react";
 import QRCode from "qrcode";
 
 export function DesktopOnlyNotice() {
   const locale = useLocale();
-  const t = useTranslations();
+  const t = useTranslations("desktopNotice");
+  const tCommon = useTranslations("common");
+  const tSplash = useTranslations("splash");
   const isRtl = locale === "ar";
+  const otherLocale = isRtl ? "en" : "ar";
   const [copied, setCopied] = React.useState(false);
   const [qrCodeUrl, setQrCodeUrl] = React.useState<string>("");
   const targetUrl = "https://diapilot.vercel.app/";
@@ -58,7 +62,7 @@ export function DesktopOnlyNotice() {
           <div className="w-8 h-8 rounded-full bg-brand-sheet-from border border-brand-teal/40 p-1 flex items-center justify-center shadow-md">
             <Image
               src="/mascots/Robo head.png"
-              alt="DiaPilot Logo"
+              alt=""
               width={22}
               height={22}
               className="object-contain"
@@ -66,17 +70,17 @@ export function DesktopOnlyNotice() {
             />
           </div>
           <span className="text-xs font-black tracking-[0.2em] text-white uppercase font-heading">
-            {t("common.appName")}
+            {tCommon("appName")}
           </span>
         </div>
 
         {/* Language Switcher */}
         <Link
-          href={isRtl ? "/en" : "/ar"}
+          href={`/${otherLocale}`}
           className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-slate-200 transition-all active:scale-95"
         >
           <Globe className="w-3.5 h-3.5 text-cyan-400" />
-          <span>{isRtl ? "English" : "العربية"}</span>
+          <span>{localeNames[otherLocale]}</span>
         </Link>
       </header>
 
@@ -89,31 +93,19 @@ export function DesktopOnlyNotice() {
           {/* Typography - Refined Hierarchy */}
           <div className="space-y-2">
             <span className="text-xs font-semibold text-cyan-300/90 tracking-wider uppercase">
-              {isRtl ? "مرحباً بك في ديا-بايلوت" : "Welcome to DiaPilot"}
+              {t("welcome")}
             </span>
 
             <h1 className="text-3xl lg:text-4xl xl:text-5xl font-black text-white tracking-tight leading-[1.12]">
-              {isRtl ? (
-                <>
-                  رفيقك الذكي
-                  <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-300">
-                    لرعاية السكري
-                  </span>
-                </>
-              ) : (
-                <>
-                  Your Smart
-                  <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-300">
-                    Diabetes Companion
-                  </span>
-                </>
-              )}
+              {t("titleLine1")}
+              <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-300">
+                {t("titleLine2")}
+              </span>
             </h1>
 
             <p className="text-sm lg:text-base text-slate-300 leading-relaxed font-normal pt-1">
-              {t("splash.subtitle")}
+              {tSplash("subtitle")}
             </p>
           </div>
 
@@ -124,9 +116,12 @@ export function DesktopOnlyNotice() {
               {/* QR Image Frame with Matched Concentric Radius */}
               <div className="bg-white p-2.5 rounded-lg shadow-md flex-shrink-0 flex items-center justify-center">
                 {qrCodeUrl ? (
-                  <img
+                  <Image
                     src={qrCodeUrl}
-                    alt="Scan to open DiaPilot on mobile"
+                    alt={t("qrAlt")}
+                    width={80}
+                    height={80}
+                    unoptimized
                     className="w-20 h-20 object-contain rounded-lg"
                   />
                 ) : (
@@ -137,12 +132,10 @@ export function DesktopOnlyNotice() {
               {/* Text Instructions */}
               <div className="space-y-1">
                 <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-                  {isRtl ? "امسح الرمز لفتح التطبيق" : "Scan to open on your phone"}
+                  {t("scanTitle")}
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  {isRtl
-                    ? "وجه كاميرا هاتفك نحو الرمز للفتح المباشر في المتصفح."
-                    : "Point your phone camera at the QR code to launch the web app instantly."}
+                  {t("scanDescription")}
                 </p>
               </div>
             </div>
@@ -161,12 +154,12 @@ export function DesktopOnlyNotice() {
                   {copied ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">{isRtl ? "تم النسخ" : "Copied"}</span>
+                      <span className="text-emerald-400">{t("copied")}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span>{isRtl ? "نسخ" : "Copy"}</span>
+                      <span>{t("copy")}</span>
                     </>
                   )}
                 </span>
@@ -178,7 +171,7 @@ export function DesktopOnlyNotice() {
                 rel="noopener noreferrer"
                 className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-300 font-semibold text-xs flex items-center gap-1.5 transition-colors"
               >
-                <span>{isRtl ? "فتح" : "Open"}</span>
+                <span>{t("open")}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -209,7 +202,7 @@ export function DesktopOnlyNotice() {
               <div className="flex-1 w-full h-full overflow-hidden relative bg-brand-dark">
                 <Image
                   src={isRtl ? "/screenshots/splash-ar.png" : "/screenshots/splash-en.png"}
-                  alt={isRtl ? "DiaPilot Splash Screen Arabic" : "DiaPilot Splash Screen English"}
+                  alt=""
                   fill
                   sizes="(max-width: 768px) 100vw, 320px"
                   className="object-cover object-top select-none pointer-events-none"
@@ -235,8 +228,8 @@ export function DesktopOnlyNotice() {
 
       {/* 3. Footer */}
       <footer className="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-between pt-2 border-t border-slate-800/60 text-[11px] text-slate-400">
-        <span>© {new Date().getFullYear()} DiaPilot Healthcare</span>
-        <span>{t("common.appTagline")}</span>
+        <span>{t("copyright", { year: new Date().getFullYear() })}</span>
+        <span>{tCommon("appTagline")}</span>
       </footer>
 
     </section>

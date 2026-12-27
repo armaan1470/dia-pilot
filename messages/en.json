@@ -15,13 +15,22 @@
     "loading": "Loading...",
     "mobileOnlyTitle": "Mobile-Optimized Experience",
     "mobileOnlyNotice": "DiaPilot is crafted specifically as a touch-first mobile health companion.",
-    "mobileOnlyInstruction": "For the best experience, open DiaPilot on your mobile device or use the interactive mobile preview frame."
+    "mobileOnlyInstruction": "For the best experience, open DiaPilot on your mobile device or use the interactive mobile preview frame.",
+    "brandTag": "DIAPILOT",
+    "metaDescription": "Bilingual AI-powered diabetes education and health companion.",
+    "errorTitle": "Something went wrong",
+    "errorMessage": "An error occurred while loading content. Please try again.",
+    "retry": "Retry",
+    "notFoundTitle": "Page not found",
+    "notFoundMessage": "This page doesn't exist or has been moved.",
+    "goHome": "Go to home"
   },
   "nav": {
     "chat": "Chat",
     "services": "Services",
     "profile": "Profile",
-    "appointments": "Appointments"
+    "appointments": "Appointments",
+    "bottomNavigation": "Bottom navigation"
   },
   "splash": {
     "title": "Your Smart\nDiabetes\nCompanion",
@@ -35,12 +44,12 @@
     "arabic": "Arabic",
     "notice": "The app will restart to apply your language change.",
     "modalTitle": "Change Language?",
-    "modalDesc": "The app will restart and switch to {lang}.",
+    "modalDesc": "The app will restart and switch to <highlight>{lang}</highlight>.",
     "confirmRestart": "Confirm & Restart",
     "continue": "Continue",
     "cancel": "Cancel",
     "languageUpdated": "Language Updated",
-    "languageSetTo": "App language set to {lang}"
+    "languageSetTo": "App language set to <highlight>{lang}</highlight>"
   },
   "onboarding": {
     "skip": "Skip",
@@ -53,14 +62,16 @@
     "slide2Title": "Specialized Care Services",
     "slide2Desc": "Find expert clinics, retinopathy screenings, foot care, and nutrition guides tailored for you.",
     "slide3Title": "Appointments & Guidance",
-    "slide3Desc": "Track your clinic appointments, routine checkups, and diabetes education seamlessly."
+    "slide3Desc": "Track your clinic appointments, routine checkups, and diabetes education seamlessly.",
+    "slide1Badge": "AI Health Companion",
+    "slide2Badge": "Specialized Care Hub",
+    "slide3Badge": "Continuous Guidance",
+    "goToSlide": "Go to slide {number}"
   },
   "auth": {
     "welcomeBack": "Welcome back",
     "next": "Next",
     "signInSubtitle": "Sign in to continue your care journey",
-    "phoneOrEmail": "PHONE OR EMAIL",
-    "phonePlaceholder": "+966 5XX XXX XXXX or email",
     "password": "PASSWORD",
     "passwordPlaceholder": "Enter your password",
     "forgotPassword": "Forgot password?",
@@ -106,14 +117,50 @@
     "agreeTermsText": "I agree to the",
     "termsOfService": "Terms of Service",
     "and": "&",
-    "privacyPolicy": "Privacy Policy"
+    "privacyPolicy": "Privacy Policy",
+    "validation": {
+      "fullNameRequired": "Please enter your full name",
+      "dobRequired": "Please select your date of birth",
+      "dobInvalid": "Invalid date of birth",
+      "dobFuture": "Date of birth cannot be in the future",
+      "dobMinAge": "You must be at least 18 years old to create an account",
+      "dobTooOld": "Please enter a valid date of birth",
+      "mobileRequired": "Please enter your mobile number",
+      "emailRequired": "Please enter your email address",
+      "emailInvalid": "Invalid email address",
+      "passwordRequired": "Please enter your password",
+      "passwordMin": "Password must be at least 6 characters",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordMismatch": "Passwords do not match",
+      "termsRequired": "Please agree to the Terms of Service & Privacy Policy"
+    },
+    "errors": {
+      "invalidCredentials": "Invalid login credentials. Please check your email and password.",
+      "signInFailed": "Failed to sign in",
+      "guestFailed": "Unable to continue as guest. Please try again.",
+      "emailRegistered": "This email is already registered. Please sign in instead.",
+      "signUpFailed": "Failed to create account"
+    },
+    "countries": {
+      "SA": "Saudi Arabia",
+      "AE": "UAE",
+      "KW": "Kuwait",
+      "QA": "Qatar",
+      "BH": "Bahrain",
+      "OM": "Oman",
+      "EG": "Egypt",
+      "JO": "Jordan",
+      "GB": "UK",
+      "US": "USA"
+    },
+    "tagline": "AI-Powered Diabetes Care Companion"
   },
   "dashboard": {
     "greeting": "Hello",
     "howCanIHelp": "How can I help you today?",
     "aiShortcut": "Chat with DiaPilot",
     "aiShortcutSubtitle": "Ask anything about your health",
-    "online": "AI Powered • Online",
+    "online": "AI Powered · Online",
     "allServices": "ALL SERVICES"
   },
   "chat": {
@@ -128,7 +175,10 @@
     "samplePrompt": "\"Hello, I'm Mohammed, and I have Type 1 Diabetes.\"",
     "promptHint": "Try typing something like this, or tap a suggestion below.",
     "suggestion1": "I'm experiencing pain in my foot.",
-    "suggestion2": "I'd like to book an appointment."
+    "suggestion2": "I'd like to book an appointment.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "newConversation": "New chat"
   },
   "services": {
     "title": "Services",
@@ -158,7 +208,15 @@
     "booking": "Booking",
     "detailsPending": "Operational details are pending approval.",
     "serviceNotFound": "Service not found.",
-    "allServices": "ALL SERVICES"
+    "allServices": "ALL SERVICES",
+    "topicCount": "{count, plural, one {{count} topic} other {{count} topics}}",
+    "askAiTitle": "Ask AI Assistant",
+    "askAiSubtitle": "Get personalised answers instantly",
+    "noResults": "No services match your search.",
+    "noResultsHint": "Try a different word.",
+    "noServicesHint": "Please check back later.",
+    "serviceNotFoundHint": "It may have been removed or is no longer available.",
+    "backToServices": "Back to services"
   },
   "profile": {
     "title": "Profile",
@@ -169,7 +227,202 @@
     "helpCenter": "Help Center",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "logout": "Log Out"
+    "logout": "Log Out",
+    "guestName": "DiaPilot Guest",
+    "patientName": "Patient",
+    "guestMode": "Guest Visitor Mode",
+    "defaultTag": "Diabetes Care",
+    "statusGuest": "Guest",
+    "statusActive": "Active",
+    "loading": "Loading profile...",
+    "upgradeTitle": "Enable Full Health Records",
+    "upgradeDescription": "Sign up now to sync and save your AI consultations and clinic visits.",
+    "signUp": "Sign Up",
+    "diabetes": {
+      "type1": "Type 1 Diabetes",
+      "type2": "Type 2 Diabetes",
+      "gestational": "Gestational Diabetes",
+      "pre": "Pre-diabetes",
+      "other": "Other Condition"
+    },
+    "menu": {
+      "appointments": {
+        "title": "My Appointments",
+        "description": "View & manage bookings"
+      },
+      "healthRecords": {
+        "title": "Health Records",
+        "description": "Test results & reports"
+      },
+      "documents": {
+        "title": "My Documents",
+        "description": "Forms, plans & brochures"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Alerts & appointment reminders"
+      },
+      "language": {
+        "title": "Language",
+        "description": "English / عربي"
+      },
+      "privacy": {
+        "title": "Privacy & Data",
+        "description": "Manage your information"
+      },
+      "help": {
+        "title": "Help & Support",
+        "description": "FAQs & contact center"
+      }
+    }
+  },
+  "appointments": {
+    "title": "My Appointments",
+    "subtitle": "Diabetes & Endocrinology Center",
+    "book": "Book",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "emptyUpcoming": "No upcoming appointments",
+    "emptyPast": "No past appointments",
+    "emptyDescription": "Your appointments will appear here once they are available.",
+    "bookNew": "Book New Appointment"
+  },
+  "healthRecords": {
+    "title": "Health Records",
+    "subtitle": "Lab results & monitoring data",
+    "emptyTitle": "No health records yet",
+    "emptyDescription": "Your lab results and glucose readings will appear here once they are available."
+  },
+  "documents": {
+    "title": "My Documents",
+    "subtitle": "Forms, plans & educational materials",
+    "emptyTitle": "No documents yet",
+    "emptyDescription": "Your documents will appear here once they are available.",
+    "sections": {
+      "forms": "FORMS",
+      "nutrition": "NUTRITION PLANS",
+      "educational": "EDUCATIONAL MATERIALS"
+    }
+  },
+  "article": {
+    "title": "Article Detail",
+    "keyTakeaways": "Key Takeaways",
+    "medicalNote": "Always consult your physician or certified diabetes educator before adjusting your insulin dosage or meal plans.",
+    "askTitle": "Have questions about this?",
+    "askSubtitle": "Chat with DiaPilot for guidance",
+    "notFound": "Article not found",
+    "notFoundHint": "It may have been removed or is no longer available.",
+    "backToDocuments": "Back to documents"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Manage your alerts",
+    "items": {
+      "appointments": {
+        "title": "Appointment Reminders",
+        "description": "24h before each appointment"
+      },
+      "medication": {
+        "title": "Medication Alerts",
+        "description": "Insulin & medication reminders"
+      },
+      "healthTips": {
+        "title": "Daily Health Tips",
+        "description": "Personalised diabetes advice"
+      },
+      "newMessages": {
+        "title": "New Messages",
+        "description": "When staff reply to your queries"
+      },
+      "system": {
+        "title": "System Notifications",
+        "description": "App updates & maintenance alerts"
+      },
+      "emailDigest": {
+        "title": "Email Digest",
+        "description": "Weekly summary to your inbox"
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacy & Data",
+    "subtitle": "Control how your data is used",
+    "items": {
+      "analytics": {
+        "title": "Usage Analytics",
+        "description": "Help improve the app with anonymous data"
+      },
+      "personalisation": {
+        "title": "Personalised Experience",
+        "description": "Tailor content to your health profile"
+      },
+      "thirdParty": {
+        "title": "Third-Party Data Sharing",
+        "description": "Share data with partner clinics"
+      },
+      "marketing": {
+        "title": "Marketing Communications",
+        "description": "Receive health promotions & offers"
+      }
+    },
+    "deleteTitle": "Delete Account",
+    "deleteDescription": "Permanently remove all your data. This cannot be undone.",
+    "requestDeletion": "Request deletion"
+  },
+  "help": {
+    "title": "Help & Support",
+    "subtitle": "We're here for you",
+    "chatTitle": "Chat Now",
+    "chatSubtitle": "AI • 24/7",
+    "callTitle": "Call Us",
+    "callSubtitle": "Sun–Thu 7:30–15:30",
+    "emailTitle": "Email",
+    "emailSubtitle": "Reply within 24h",
+    "visitTitle": "Visit Us",
+    "visitSubtitle": "Find the clinic",
+    "faqTitle": "FREQUENTLY ASKED QUESTIONS",
+    "faqs": {
+      "booking": {
+        "question": "How do I book an appointment?",
+        "answer": "You can browse specialized clinical departments and choose your preferred slot via the Appointments section, or ask DiaPilot AI to guide you."
+      },
+      "highGlucose": {
+        "question": "What should I do if my blood sugar is very high?",
+        "answer": "If blood glucose exceeds 250 mg/dL with nausea, ketones, or shortness of breath, seek emergency medical care immediately or call 997."
+      },
+      "humanSupport": {
+        "question": "Can I speak to a real person?",
+        "answer": "Yes, you can reach our licensed nursing support team during business hours at 800 123 4567."
+      },
+      "updateInfo": {
+        "question": "How do I update my medical information?",
+        "answer": "You can review and edit your diagnosis details anytime via the Profile screen."
+      },
+      "clinicHours": {
+        "question": "What are the clinic working hours?",
+        "answer": "Specialized clinical centers operate Sunday to Thursday, from 7:30 AM to 3:30 PM."
+      }
+    }
+  },
+  "datePicker": {
+    "previousMonth": "Previous Month",
+    "nextMonth": "Next Month",
+    "days": "Days",
+    "ageEligible": "{age} years (Eligible)",
+    "ageTooYoung": "{age} years (under {minAge})",
+    "hint": "Tap Year or Month to change directly"
+  },
+  "desktopNotice": {
+    "welcome": "Welcome to DiaPilot",
+    "titleLine1": "Your Smart",
+    "titleLine2": "Diabetes Companion",
+    "scanTitle": "Scan to open on your phone",
+    "scanDescription": "Point your phone camera at the QR code to launch the web app instantly.",
+    "qrAlt": "QR code that opens DiaPilot on your phone",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "copyright": "© {year} DiaPilot Healthcare"
   },
   "admin": {
     "brandTag": "DIAPILOT ADMIN",

@@ -33,7 +33,7 @@ export const AskAIBanner: React.FC<AskAIBannerProps> = ({
         <div className="w-11 h-11 rounded-full bg-white/20 border border-white/30 p-1 flex items-center justify-center backdrop-blur-md flex-shrink-0">
           <Image
             src="/mascots/Robo head.png"
-            alt="AI Assistant"
+            alt=""
             width={34}
             height={34}
             className="object-contain"

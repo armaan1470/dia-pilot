@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, Link } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { PrimaryButton } from "@/components/buttons/primary-button";
@@ -20,27 +20,28 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { User, Calendar, ArrowRight, ChevronDown, AlertCircle } from "lucide-react";
+import { User, ArrowRight, ChevronDown, AlertCircle } from "lucide-react";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { cn } from "@/lib/utils";
 
 interface CountryOption {
   code: string;
-  name: { en: string; ar: string };
+  /** ISO code, also the key under auth.countries in the messages. */
+  iso: string;
   flag: string;
 }
 
 const COUNTRIES: CountryOption[] = [
-  { code: "+966", name: { en: "Saudi Arabia", ar: "المملكة العربية السعودية" }, flag: "🇸🇦" },
-  { code: "+971", name: { en: "UAE", ar: "الإمارات" }, flag: "🇦🇪" },
-  { code: "+965", name: { en: "Kuwait", ar: "الكويت" }, flag: "🇰🇼" },
-  { code: "+974", name: { en: "Qatar", ar: "قطر" }, flag: "🇶🇦" },
-  { code: "+973", name: { en: "Bahrain", ar: "البحرين" }, flag: "🇧🇭" },
-  { code: "+968", name: { en: "Oman", ar: "عمان" }, flag: "🇴🇲" },
-  { code: "+20", name: { en: "Egypt", ar: "مصر" }, flag: "🇪🇬" },
-  { code: "+962", name: { en: "Jordan", ar: "الأردن" }, flag: "🇯🇴" },
-  { code: "+44", name: { en: "UK", ar: "المملكة المتحدة" }, flag: "🇬🇧" },
-  { code: "+1", name: { en: "USA", ar: "الولايات المتحدة" }, flag: "🇺🇸" },
+  { code: "+966", iso: "SA", flag: "🇸🇦" },
+  { code: "+971", iso: "AE", flag: "🇦🇪" },
+  { code: "+965", iso: "KW", flag: "🇰🇼" },
+  { code: "+974", iso: "QA", flag: "🇶🇦" },
+  { code: "+973", iso: "BH", flag: "🇧🇭" },
+  { code: "+968", iso: "OM", flag: "🇴🇲" },
+  { code: "+20", iso: "EG", flag: "🇪🇬" },
+  { code: "+962", iso: "JO", flag: "🇯🇴" },
+  { code: "+44", iso: "GB", flag: "🇬🇧" },
+  { code: "+1", iso: "US", flag: "🇺🇸" },
 ];
 
 export default function RegisterScreen() {
@@ -60,14 +61,12 @@ export default function RegisterScreen() {
     () =>
       z.object({
         fullName: z.string().min(1, {
-          message: isRtl ? "يرجى إدخال اسمك الكامل" : "Please enter your full name",
+          message: t("validation.fullNameRequired"),
         }),
         dob: z
           .union([z.date(), z.string()])
           .refine((val) => val !== undefined && val !== null && val !== "", {
-            message: isRtl
-              ? "يرجى تحديد تاريخ الميلاد"
-              : "Please select your date of birth",
+            message: t("validation.dobRequired"),
           })
           .refine(
             (val) => {
@@ -75,9 +74,7 @@ export default function RegisterScreen() {
               return !isNaN(d.getTime());
             },
             {
-              message: isRtl
-                ? "تاريخ الميلاد غير صالح"
-                : "Invalid date of birth",
+              message: t("validation.dobInvalid"),
             }
           )
           .refine(
@@ -87,9 +84,7 @@ export default function RegisterScreen() {
               return d <= today;
             },
             {
-              message: isRtl
-                ? "لا يمكن أن يكون تاريخ الميلاد في المستقبل"
-                : "Date of birth cannot be in the future",
+              message: t("validation.dobFuture"),
             }
           )
           .refine(
@@ -104,9 +99,7 @@ export default function RegisterScreen() {
               return age >= 18;
             },
             {
-              message: isRtl
-                ? "يجب أن يكون عمرك ١٨ عاماً على الأقل لإنشاء حساب"
-                : "You must be at least 18 years old to create an account",
+              message: t("validation.dobMinAge"),
             }
           )
           .refine(
@@ -116,15 +109,13 @@ export default function RegisterScreen() {
               return today.getFullYear() - d.getFullYear() <= 120;
             },
             {
-              message: isRtl
-                ? "يرجى إدخال تاريخ ميلاد صالح"
-                : "Please enter a valid date of birth",
+              message: t("validation.dobTooOld"),
             }
           ),
         gender: z.enum(["male", "female", "other"]),
         diabetesType: z.enum(["type1", "type2", "gestational", "pre", "other"]),
       }),
-    [isRtl]
+    [t]
   );
 
   const step2Schema = React.useMemo(
@@ -132,35 +123,31 @@ export default function RegisterScreen() {
       z
         .object({
           mobileNumber: z.string().min(1, {
-            message: isRtl ? "يرجى إدخال رقم الجوال" : "Please enter your mobile number",
+            message: t("validation.mobileRequired"),
           }),
           email: z
             .string()
             .min(1, {
-              message: isRtl ? "يرجى إدخال البريد الإلكتروني" : "Please enter your email address",
+              message: t("validation.emailRequired"),
             })
             .email({
-              message: isRtl ? "بريد إلكتروني غير صالح" : "Invalid email address",
+              message: t("validation.emailInvalid"),
             }),
           password: z.string().min(6, {
-            message: isRtl
-              ? "يجب أن تكون كلمة المرور ٦ أحرف على الأقل"
-              : "Password must be at least 6 characters",
+            message: t("validation.passwordMin"),
           }),
           confirmPassword: z.string().min(1, {
-            message: isRtl ? "يرجى تأكيد كلمة المرور" : "Please confirm your password",
+            message: t("validation.confirmPasswordRequired"),
           }),
           agreed: z.boolean().refine((val) => val === true, {
-            message: isRtl
-              ? "يرجى الموافقة على شروط الخدمة وسياسة الخصوصية"
-              : "Please agree to the Terms of Service & Privacy Policy",
+            message: t("validation.termsRequired"),
           }),
         })
         .refine((data) => data.password === data.confirmPassword, {
-          message: isRtl ? "كلمتا المرور غير متطابقتين" : "Passwords do not match",
+          message: t("validation.passwordMismatch"),
           path: ["confirmPassword"],
         }),
-    [isRtl]
+    [t]
   );
 
   type Step1FormValues = z.infer<typeof step1Schema>;
@@ -187,7 +174,7 @@ export default function RegisterScreen() {
     },
   });
 
-  const onStep1Submit = (_values: Step1FormValues) => {
+  const onStep1Submit = () => {
     setAuthError(null);
     setStep(2);
   };
@@ -197,9 +184,11 @@ export default function RegisterScreen() {
     setAuthError(null);
     const step1Values = form1.getValues();
 
+    // Format from the LOCAL calendar fields. toISOString() converts local
+    // midnight to UTC, which rolls the day back one in +03:00 (Riyadh).
     const formattedDob = step1Values.dob
       ? step1Values.dob instanceof Date
-        ? step1Values.dob.toISOString().split("T")[0]
+        ? `${step1Values.dob.getFullYear()}-${String(step1Values.dob.getMonth() + 1).padStart(2, "0")}-${String(step1Values.dob.getDate()).padStart(2, "0")}`
         : String(step1Values.dob)
       : undefined;
 
@@ -222,10 +211,8 @@ export default function RegisterScreen() {
     } else {
       setAuthError(
         res.error?.includes("already registered")
-          ? isRtl
-            ? "البريد الإلكتروني مسجل بالفعل. يرجى تسجيل الدخول"
-            : "This email is already registered. Please sign in instead."
-          : res.error || (isRtl ? "حدث خطأ أثناء إنشاء الحساب" : "Failed to create account")
+          ? t("errors.emailRegistered")
+          : res.error || t("errors.signUpFailed")
       );
     }
   };
@@ -238,7 +225,7 @@ export default function RegisterScreen() {
     }
   };
 
-  const passwordVal = form2.watch("password");
+  const passwordVal = useWatch({ control: form2.control, name: "password" });
 
   const getPasswordStrength = () => {
     if (!passwordVal) return 0;
@@ -450,7 +437,7 @@ export default function RegisterScreen() {
                                 <div className="flex items-center gap-2.5 truncate">
                                   <span className="text-base">{country.flag}</span>
                                   <span className="truncate">
-                                    {isRtl ? country.name.ar : country.name.en}
+                                    {t(`countries.${country.iso}`)}
                                   </span>
                                 </div>
                                 <span dir="ltr" className="text-xs text-slate-400 font-mono">

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { PrimaryButton } from "@/components/buttons/primary-button";
 import { cn } from "@/lib/utils";
@@ -14,14 +15,17 @@ export interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
-  title = "Something went wrong",
-  message = "An error occurred while loading content. Please try again.",
-  retryLabel = "Retry",
+  title,
+  message,
+  retryLabel,
   onRetry,
   className,
 }) => {
+  const t = useTranslations("common");
+
   return (
     <div
+      role="alert"
       className={cn(
         "flex flex-col items-center justify-center text-center p-6 my-auto gap-4",
         className
@@ -32,9 +36,9 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       </div>
 
       <div className="max-w-xs space-y-1.5">
-        <h3 className="text-lg font-bold text-white tracking-tight">{title}</h3>
+        <h3 className="text-lg font-bold text-white tracking-tight">{title ?? t("errorTitle")}</h3>
         <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-          {message}
+          {message ?? t("errorMessage")}
         </p>
       </div>
 
@@ -44,7 +48,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
             onClick={onRetry}
             leftIcon={<RotateCcw className="w-4 h-4" />}
           >
-            {retryLabel}
+            {retryLabel ?? t("retry")}
           </PrimaryButton>
         </div>
       )}

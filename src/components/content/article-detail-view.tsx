@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "@/i18n/routing";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/navigation/page-header";
 import { Badge } from "@/components/ui/badge";
 import { AppleEmoji } from "@/components/ui/apple-emoji";
@@ -23,6 +23,8 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
   const router = useRouter();
   const locale = useLocale();
   const isRtl = locale === "ar";
+  const t = useTranslations("article");
+  const tCommon = useTranslations("common");
 
   const openChat = () => {
     if (!isPreview) router.push("/chat");
@@ -32,8 +34,8 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
     <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white relative overflow-y-auto no-scrollbar select-none pb-[max(2.5rem,env(safe-area-inset-bottom,0px))]">
       {/* Top Header */}
       <PageHeader
-        title={isRtl ? "تفاصيل المقال" : "Article Detail"}
-        brandTag={isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+        title={t("title")}
+        brandTag={tCommon("brandTag")}
         showBack={true}
         onBack={onBack}
         fallbackHref="/knowledge"
@@ -64,7 +66,7 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
         <div className="rounded-lg bg-brand-card border border-brand-border p-4 space-y-2 shadow-md">
           <div className="flex items-center gap-2 text-brand-teal text-xs font-bold uppercase tracking-wider">
             <CheckCircle2 className="w-4 h-4" />
-            <span>{isRtl ? "النقاط الرئيسية" : "Key Takeaways"}</span>
+            <span>{t("keyTakeaways")}</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             {isRtl ? article.summary_ar : article.summary_en}
@@ -76,9 +78,7 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
           <p>{isRtl ? article.content_ar : article.content_en}</p>
 
           <p>
-            {isRtl
-              ? "ينصح دائماً باستشارة الطبيب المعالج أو أخصائي التغذية المعتمد قبل إجراء أي تعديل على نظامك الغذائي أو جرعات العلاج اليومية."
-              : "Always consult your physician or certified diabetes educator before adjusting your insulin dosage or meal plans."}
+            {t("medicalNote")}
           </p>
         </div>
 
@@ -91,7 +91,7 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
             <div className="w-10 h-10 rounded-full bg-white/20 p-1 flex items-center justify-center backdrop-blur-md">
               <Image
                 src="/mascots/Robo head.png"
-                alt="AI Robot"
+                alt=""
                 width={32}
                 height={32}
                 className="object-contain"
@@ -99,10 +99,10 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
             </div>
             <div>
               <h4 className="text-sm font-bold text-white">
-                {isRtl ? "هل لديك استفسار حول هذا المقال؟" : "Have questions about this?"}
+                {t("askTitle")}
               </h4>
               <p className="text-[11px] text-cyan-100">
-                {isRtl ? "تحدث مع ديا-بايلوت للحصول على إرشاد إضافي" : "Chat with DiaPilot for guidance"}
+                {t("askSubtitle")}
               </p>
             </div>
           </div>

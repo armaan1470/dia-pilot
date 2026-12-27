@@ -3,7 +3,7 @@
 import * as React from "react";
 import { format } from "date-fns";
 import { arSA, enUS } from "date-fns/locale";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Calendar as CalendarIcon,
   ChevronDown,
@@ -36,6 +36,8 @@ export interface DatePickerProps {
 
 type ViewMode = "days" | "months" | "years";
 
+const getDecadeStart = (date: Date) => Math.floor(date.getFullYear() / 10) * 10;
+
 export const DatePicker: React.FC<DatePickerProps> = ({
   label,
   value,
@@ -54,6 +56,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const [open, setOpen] = React.useState(false);
   const [viewMode, setViewMode] = React.useState<ViewMode>("days");
   const locale = useLocale();
+  const t = useTranslations("datePicker");
   const isRtl = locale === "ar";
   const dateLocale = isRtl ? arSA : enUS;
 
@@ -96,20 +99,23 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 
   const [displayDate, setDisplayDate] = React.useState<Date>(initialDate);
 
-  // Sync when parsedDate changes
-  React.useEffect(() => {
-    if (parsedDate) {
-      setDisplayDate(parsedDate);
-    }
-  }, [parsedDate]);
-
   // Selected decade for year browser
-  const currentDecadeStart = Math.floor(displayDate.getFullYear() / 10) * 10;
-  const [selectedDecade, setSelectedDecade] = React.useState<number>(currentDecadeStart);
+  const [selectedDecade, setSelectedDecade] = React.useState<number>(
+    getDecadeStart(displayDate)
+  );
 
-  React.useEffect(() => {
-    setSelectedDecade(Math.floor(displayDate.getFullYear() / 10) * 10);
-  }, [displayDate]);
+  // Moves the calendar, keeping the year browser on the same decade.
+  const showDate = (date: Date) => {
+    setDisplayDate(date);
+    setSelectedDecade(getDecadeStart(date));
+  };
+
+  // Follow the selected value when it changes (adjusted during render, not in an effect).
+  const [shownValue, setShownValue] = React.useState(parsedDate?.getTime());
+  if (parsedDate?.getTime() !== shownValue) {
+    setShownValue(parsedDate?.getTime());
+    if (parsedDate) showDate(parsedDate);
+  }
 
   // Localized months list
   const months = React.useMemo(() => {
@@ -172,24 +178,24 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 
   const handleSelectMonth = (monthIndex: number) => {
     const updated = new Date(displayDate.getFullYear(), monthIndex, 1);
-    setDisplayDate(updated);
+    showDate(updated);
     setViewMode("days");
   };
 
   const handleSelectYear = (year: number) => {
     const updated = new Date(year, displayDate.getMonth(), 1);
-    setDisplayDate(updated);
+    showDate(updated);
     setViewMode("months");
   };
 
   const handlePrevMonth = () => {
-    setDisplayDate(
+    showDate(
       new Date(displayDate.getFullYear(), displayDate.getMonth() - 1, 1)
     );
   };
 
   const handleNextMonth = () => {
-    setDisplayDate(
+    showDate(
       new Date(displayDate.getFullYear(), displayDate.getMonth() + 1, 1)
     );
   };
@@ -285,7 +291,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   type="button"
                   onClick={handlePrevMonth}
                   className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
-                  aria-label={isRtl ? "الشهر السابق" : "Previous Month"}
+                  aria-label={t("previousMonth")}
                 >
                   <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
                 </button>
@@ -293,7 +299,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   type="button"
                   onClick={handleNextMonth}
                   className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
-                  aria-label={isRtl ? "الشهر التالي" : "Next Month"}
+                  aria-label={t("nextMonth")}
                 >
                   <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
@@ -305,7 +311,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 className="text-[11px] font-semibold text-brand-teal hover:underline px-1.5 py-1 flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
-                <span>{isRtl ? "الأيام" : "Days"}</span>
+                <span>{t("days")}</span>
               </button>
             )}
           </div>
@@ -398,7 +404,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               <Calendar
                 mode="single"
                 month={displayDate}
-                onMonthChange={setDisplayDate}
+                onMonthChange={showDate}
                 selected={parsedDate}
                 onSelect={handleSelectDay}
                 captionLayout="label"
@@ -443,14 +449,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                       <>
                         <Check className="w-3 h-3 text-emerald-400" />
                         <span>
-                          {calculatedAge} {isRtl ? "سنة (مؤهل)" : "years (Eligible)"}
+                          {t("ageEligible", { age: calculatedAge })}
                         </span>
                       </>
                     ) : (
                       <>
                         <AlertCircle className="w-3 h-3 text-rose-400" />
                         <span>
-                          {calculatedAge} {isRtl ? "سنة (<18)" : "years (<18)"}
+                          {t("ageTooYoung", { age: calculatedAge, minAge: minAge ?? 18 })}
                         </span>
                       </>
                     )}
@@ -459,9 +465,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               </div>
             ) : (
               <span className="text-[11px] text-slate-400">
-                {isRtl
-                  ? "انقر على السنة أو الشهر لتغييرها فوراً"
-                  : "Tap Year or Month to change directly"}
+                {t("hint")}
               </span>
             )}
           </div>
