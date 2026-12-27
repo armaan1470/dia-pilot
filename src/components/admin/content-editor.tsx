@@ -79,11 +79,20 @@ export function ContentEditor<TValues extends FieldValues>({
 
   const status = record?.approvalStatus ?? "draft";
   const isEditable = canEditContent(role, status);
-  const readOnlyMessage = !isEditable
-    ? status === "draft"
+  const readOnlyMessage = isEditable
+    ? null
+    : status === "draft" || status === "approved"
       ? t("editor.readOnly.noPermission")
-      : t(`editor.readOnly.${status}`)
-    : null;
+      : t(`editor.readOnly.${status}`);
+  // Edits to a live item stay hidden until approved, which isn't obvious from its status.
+  const liveMessage = !record?.isLive
+    ? null
+    : status !== "approved"
+      ? t("editor.live.pendingChanges")
+      : isEditable
+        ? t("editor.live.published")
+        : null;
+  const notices = [readOnlyMessage, liveMessage].filter((message) => message !== null);
 
   const hasLanguageErrors = (lang: ContentLanguage) =>
     languageFields.some((field) => Boolean(errors[`${field.name}${LANGUAGE_SUFFIX[lang]}`]));
@@ -131,7 +140,7 @@ export function ContentEditor<TValues extends FieldValues>({
             {record && (
               <WorkflowActions
                 role={role}
-                status={status}
+                state={record}
                 onAction={onTransition}
                 isPending={isTransitionPending}
                 disabled={isDirty}
@@ -141,12 +150,15 @@ export function ContentEditor<TValues extends FieldValues>({
         }
         className="pb-24"
       >
-        {readOnlyMessage && (
-          <div className="rounded-lg border border-brand-border bg-brand-card p-3 flex items-start gap-2.5">
+        {notices.map((message) => (
+          <div
+            key={message}
+            className="rounded-lg border border-brand-border bg-brand-card p-3 flex items-start gap-2.5"
+          >
             <Info className="w-4 h-4 text-brand-teal flex-shrink-0 mt-0.5" />
-            <p className="text-xs leading-relaxed text-slate-300">{readOnlyMessage}</p>
+            <p className="text-xs leading-relaxed text-slate-300">{message}</p>
           </div>
-        )}
+        ))}
 
         {record?.reviewNote && status === "draft" && (
           <div className="rounded-lg border border-amber-400/25 bg-amber-400/10 p-3 space-y-1">

@@ -7,7 +7,7 @@ import { FlaskConical, RotateCcw } from "lucide-react";
 import { SegmentedControl } from "@/components/inputs/segmented-control";
 import { showToast } from "@/components/feedback/app-toaster";
 import { useMockSessionStore } from "@/lib/admin/mock-session";
-import { resetMockAdminData } from "@/lib/api/admin";
+import { resetMockAdminData } from "@/lib/mocks/admin-api";
 import { adminQueryKeys } from "@/hooks/queries/use-admin";
 import type { StaffRole } from "@/lib/auth/roles";
 

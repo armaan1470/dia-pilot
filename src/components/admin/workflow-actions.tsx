@@ -7,13 +7,13 @@ import { PrimaryButton } from "@/components/buttons/primary-button";
 import { SecondaryButton } from "@/components/buttons/secondary-button";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { cn } from "@/lib/utils";
-import { availableActions } from "@/lib/admin/workflow";
-import type { ContentStatus, WorkflowAction } from "@/lib/admin/types";
+import { availableActions, type WorkflowState } from "@/lib/admin/workflow";
+import type { WorkflowAction } from "@/lib/admin/types";
 import type { StaffRole } from "@/lib/auth/roles";
 
 export interface WorkflowActionsProps {
   role: StaffRole;
-  status: ContentStatus;
+  state: WorkflowState;
   /** Resolves when the transition succeeded; the dialog closes then. */
   onAction: (action: WorkflowAction, note: string) => Promise<unknown>;
   isPending?: boolean;
@@ -27,17 +27,17 @@ const ICONS: Record<WorkflowAction, React.ReactNode> = {
   retire: <Archive className="w-4 h-4" />,
 };
 
-/** The workflow buttons the current role may use on content in the given status. */
+/** The workflow buttons the current role may use on an item in its current state. */
 export const WorkflowActions: React.FC<WorkflowActionsProps> = ({
   role,
-  status,
+  state,
   onAction,
   isPending = false,
   disabled = false,
 }) => {
   const t = useTranslations("admin");
   const [pendingAction, setPendingAction] = React.useState<WorkflowAction | null>(null);
-  const actions = availableActions(role, status);
+  const actions = availableActions(role, state);
 
   if (actions.length === 0) return null;
 
@@ -62,7 +62,12 @@ export const WorkflowActions: React.FC<WorkflowActionsProps> = ({
               type="button"
               disabled={disabled}
               leftIcon={ICONS[action]}
-              className={cn("flex-1 min-w-0 px-3", action === "retire" && "text-rose-300")}
+              className={cn(
+                "min-w-0 px-3",
+                // Leaves room for the longer label of the main action beside it.
+                action === "retire" && actions.length > 1 ? "flex-none w-auto" : "flex-1",
+                action === "retire" && "text-rose-300",
+              )}
               onClick={() => setPendingAction(action)}
             >
               {t(`actions.${action}`)}

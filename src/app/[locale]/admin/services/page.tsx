@@ -36,6 +36,7 @@ export default function AdminServicesScreen() {
         status: service.approvalStatus,
         version: service.version,
         updatedAt: service.updatedAt,
+        isLive: service.isLive,
         hasReviewNote: service.approvalStatus === "draft" && Boolean(service.reviewNote),
       }))}
     />

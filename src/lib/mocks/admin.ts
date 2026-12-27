@@ -1,5 +1,4 @@
-// Admin panel mock data (plan WS2). Used only while the admin API is not built;
-// consumed through the adapter in `lib/api/admin.ts`.
+// Demo-mode admin data, consumed through `lib/mocks/admin-api.ts`.
 import type { StaffRole } from "@/lib/auth/roles";
 import type { AdminArticle, AdminService, AdminUser } from "@/lib/admin/types";
 
@@ -55,7 +54,8 @@ export const seedUsers: AdminUser[] = [
   },
 ];
 
-export const seedArticles: AdminArticle[] = [
+// `isLive` is derived from the status when the demo database is created.
+export const seedArticles: Omit<AdminArticle, "isLive">[] = [
   {
     id: "art-01",
     slug: "carb-counting-guide",
@@ -134,7 +134,7 @@ export const seedArticles: AdminArticle[] = [
 ];
 
 // Generated from the backend seed (diapilot/src/services/data/service-catalog.ts); statuses varied for the admin demo.
-export const seedServices: AdminService[] = [
+export const seedServices: Omit<AdminService, "isLive">[] = [
   {
     "id": "svc-01",
     "slug": "diabetes-care",

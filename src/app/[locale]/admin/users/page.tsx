@@ -14,14 +14,15 @@ import { UserRoleDialog } from "@/components/admin/user-role-dialog";
 import { useAdminUsers, useSetUserRole } from "@/hooks/queries/use-admin";
 import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
-import { PERMISSIONS } from "@/lib/admin/workflow";
+import { canManageUsers, PERMISSIONS } from "@/lib/admin/workflow";
 import type { AdminUser } from "@/lib/admin/types";
 import type { AppRole } from "@/lib/auth/roles";
 
 export default function AdminUsersScreen() {
   const t = useTranslations("admin");
   const session = useAdminSession();
-  const canManage = Boolean(session.role && PERMISSIONS[session.role].manageRoles);
+  const isAdmin = Boolean(session.role && PERMISSIONS[session.role].manageRoles);
+  const canManage = canManageUsers(session.role);
   const errorMessage = useAdminErrorMessage();
   const [search, setSearch] = React.useState("");
   const deferredSearch = React.useDeferredValue(search);
@@ -33,8 +34,10 @@ export default function AdminUsersScreen() {
     return (
       <AdminScreen header={{ title: t("users.title") }}>
         <EmptyState
-          title={t("noAccess.adminOnlyTitle")}
-          description={t("noAccess.adminOnlyDescription")}
+          title={t(isAdmin ? "users.unavailableTitle" : "noAccess.adminOnlyTitle")}
+          description={t(
+            isAdmin ? "users.unavailableDescription" : "noAccess.adminOnlyDescription",
+          )}
           showMascot={false}
           className="py-10"
         />

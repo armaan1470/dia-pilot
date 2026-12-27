@@ -35,6 +35,7 @@ export default function AdminOverviewScreen() {
       status: service.approvalStatus,
       version: service.version,
       updatedAt: service.updatedAt,
+      isLive: service.isLive,
       typeLabel: t("types.service"),
     })),
     ...(pendingArticles.data ?? []).map((article) => ({
@@ -45,6 +46,7 @@ export default function AdminOverviewScreen() {
       status: article.approvalStatus,
       version: article.version,
       updatedAt: article.updatedAt,
+      isLive: article.isLive,
       typeLabel: t("types.article"),
     })),
   ].sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));

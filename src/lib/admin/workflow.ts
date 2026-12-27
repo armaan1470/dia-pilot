@@ -1,14 +1,25 @@
-import type { StaffRole } from "@/lib/auth/roles";
+import { isAdminMockEnabled, type StaffRole } from "@/lib/auth/roles";
 import type { ContentStatus, WorkflowAction } from "./types";
 
-// Content workflow (plan WS2.3):
-//   draft → pending_approval → approved → retired
+/** What the workflow needs to know about an item. */
+export interface WorkflowState {
+  approvalStatus: ContentStatus;
+  isLive: boolean;
+}
+
+// Content workflow, mirrored from the backend (src/content/content-workflow.ts):
+//   draft → pending_approval → approved
 //   pending_approval → draft (returned with a note)
-const TRANSITIONS: Record<WorkflowAction, { from: ContentStatus; to: ContentStatus }> = {
-  submit: { from: "draft", to: "pending_approval" },
-  approve: { from: "pending_approval", to: "approved" },
-  return: { from: "pending_approval", to: "draft" },
-  retire: { from: "approved", to: "retired" },
+//   approved → draft (edited; the approved version stays live until the edit is approved)
+//   anything live → retired
+const TRANSITIONS: Record<
+  WorkflowAction,
+  { isAllowed: (state: WorkflowState) => boolean; to: ContentStatus }
+> = {
+  submit: { isAllowed: (state) => state.approvalStatus === "draft", to: "pending_approval" },
+  approve: { isAllowed: (state) => state.approvalStatus === "pending_approval", to: "approved" },
+  return: { isAllowed: (state) => state.approvalStatus === "pending_approval", to: "draft" },
+  retire: { isAllowed: (state) => state.isLive, to: "retired" },
 };
 
 // Draft RBAC matrix (plan §4). Open points from Q-RBAC-3 default to separation of duties:
@@ -58,22 +69,22 @@ export function nextStatus(action: WorkflowAction): ContentStatus {
   return TRANSITIONS[action].to;
 }
 
-export function canTransition(status: ContentStatus, action: WorkflowAction): boolean {
-  return TRANSITIONS[action].from === status;
+export function canTransition(state: WorkflowState, action: WorkflowAction): boolean {
+  return TRANSITIONS[action].isAllowed(state);
 }
 
-export function canPerform(role: StaffRole, status: ContentStatus, action: WorkflowAction): boolean {
-  return canTransition(status, action) && PERMISSIONS[role][ACTION_PERMISSION[action]];
+export function canPerform(role: StaffRole, state: WorkflowState, action: WorkflowAction): boolean {
+  return canTransition(state, action) && PERMISSIONS[role][ACTION_PERMISSION[action]];
 }
 
-export function availableActions(role: StaffRole, status: ContentStatus): WorkflowAction[] {
+export function availableActions(role: StaffRole, state: WorkflowState): WorkflowAction[] {
   return (Object.keys(TRANSITIONS) as WorkflowAction[]).filter((action) =>
-    canPerform(role, status, action),
+    canPerform(role, state, action),
   );
 }
 
 export function canEditContent(role: StaffRole, status: ContentStatus): boolean {
-  return status === "draft" && PERMISSIONS[role].editDraft;
+  return (status === "draft" || status === "approved") && PERMISSIONS[role].editDraft;
 }
 
 /** First publish keeps "1.0"; each re-publish bumps the minor: "1.0" → "1.1". */
@@ -81,4 +92,9 @@ export function publishedVersion(version: string, previouslyPublished: boolean):
   if (!previouslyPublished) return version;
   const [major = "1", minor = "0"] = version.split(".");
   return `${major}.${Number(minor) + 1}`;
+}
+
+/** The backend has no user endpoints yet, so the Users screen works in demo mode only. */
+export function canManageUsers(role: StaffRole | null): boolean {
+  return Boolean(role && PERMISSIONS[role].manageRoles && isAdminMockEnabled());
 }

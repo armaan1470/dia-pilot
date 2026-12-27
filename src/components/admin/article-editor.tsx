@@ -91,6 +91,9 @@ export function ArticleEditor({ role, article }: ArticleEditorProps) {
   });
   const { register, handleSubmit, formState, reset, setError, getValues } = form;
 
+  // Patients may already have links to a published item.
+  const isSlugLocked = Boolean(article?.publishedAt);
+
   const handleSave = handleSubmit(async (values) => {
     try {
       const saved = await save.mutateAsync({ id: article?.id, input: toArticleInput(values) });
@@ -142,7 +145,8 @@ export function ArticleEditor({ role, article }: ArticleEditorProps) {
         <>
           <TextInput
             label={t("fields.slug")}
-            helperText={t("fields.slugHelp")}
+            helperText={t(isSlugLocked ? "fields.slugLocked" : "fields.slugHelp")}
+            readOnly={isSlugLocked}
             error={formState.errors.slug?.message}
             dir="ltr"
             autoCapitalize="none"
@@ -159,33 +163,8 @@ export function ArticleEditor({ role, article }: ArticleEditorProps) {
         </>
       }
       renderPreview={(_locale, close) => (
-        <ArticlePreview input={toArticleInput(getValues())} onBack={close} />
+        <ArticleDetailView article={toArticleInput(getValues())} onBack={close} isPreview />
       )}
-    />
-  );
-}
-
-/** Rendered inside the preview locale's i18n context, so the read time uses that language. */
-function ArticlePreview({ input, onBack }: { input: ArticleInput; onBack: () => void }) {
-  const t = useTranslations("admin.preview");
-  const readTime = t("readTime", { minutes: input.readTimeMinutes });
-  return (
-    <ArticleDetailView
-      isPreview
-      onBack={onBack}
-      article={{
-        id: input.slug,
-        title_ar: input.titleAr,
-        title_en: input.titleEn,
-        category_ar: input.categoryAr,
-        category_en: input.categoryEn,
-        readTime_ar: readTime,
-        readTime_en: readTime,
-        summary_ar: input.summaryAr,
-        summary_en: input.summaryEn,
-        content_ar: input.bodyAr,
-        content_en: input.bodyEn,
-      }}
     />
   );
 }

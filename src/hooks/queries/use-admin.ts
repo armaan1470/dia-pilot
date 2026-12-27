@@ -2,28 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/api/services";
-import {
-  createAdminArticle,
-  createAdminService,
-  fetchAdminArticle,
-  fetchAdminArticles,
-  fetchAdminService,
-  fetchAdminServices,
-  fetchAdminUsers,
-  fetchContentCounts,
-  setAdminUserRole,
-  transitionAdminArticle,
-  transitionAdminService,
-  updateAdminArticle,
-  updateAdminService,
-  type ContentFilters,
-} from "@/lib/api/admin";
+import { adminApi } from "@/lib/api/admin";
 import type {
   AdminArticle,
   AdminService,
   AdminUser,
   ArticleInput,
   ContentCounts,
+  ContentFilters,
   ServiceInput,
   WorkflowAction,
 } from "@/lib/admin/types";
@@ -47,7 +33,7 @@ function useInvalidateAdmin() {
 export function useContentCounts() {
   return useQuery<ContentCounts, ApiError>({
     queryKey: adminQueryKeys.counts(),
-    queryFn: fetchContentCounts,
+    queryFn: adminApi.fetchContentCounts,
   });
 }
 
@@ -56,14 +42,14 @@ export function useContentCounts() {
 export function useAdminServices(filters: ContentFilters = {}) {
   return useQuery<AdminService[], ApiError>({
     queryKey: adminQueryKeys.services(filters),
-    queryFn: () => fetchAdminServices(filters),
+    queryFn: () => adminApi.fetchAdminServices(filters),
   });
 }
 
 export function useAdminService(id: string) {
   return useQuery<AdminService, ApiError>({
     queryKey: adminQueryKeys.service(id),
-    queryFn: () => fetchAdminService(id),
+    queryFn: () => adminApi.fetchAdminService(id),
     enabled: Boolean(id),
     retry: false,
   });
@@ -72,7 +58,7 @@ export function useAdminService(id: string) {
 export function useSaveService() {
   const invalidate = useInvalidateAdmin();
   return useMutation<AdminService, ApiError, { id?: string; input: ServiceInput }>({
-    mutationFn: ({ id, input }) => (id ? updateAdminService(id, input) : createAdminService(input)),
+    mutationFn: ({ id, input }) => (id ? adminApi.updateAdminService(id, input) : adminApi.createAdminService(input)),
     onSuccess: invalidate,
   });
 }
@@ -80,7 +66,7 @@ export function useSaveService() {
 export function useServiceTransition() {
   const invalidate = useInvalidateAdmin();
   return useMutation<AdminService, ApiError, { id: string; action: WorkflowAction; note?: string }>({
-    mutationFn: ({ id, action, note }) => transitionAdminService(id, action, note),
+    mutationFn: ({ id, action, note }) => adminApi.transitionAdminService(id, action, note),
     onSuccess: invalidate,
   });
 }
@@ -90,14 +76,14 @@ export function useServiceTransition() {
 export function useAdminArticles(filters: ContentFilters = {}) {
   return useQuery<AdminArticle[], ApiError>({
     queryKey: adminQueryKeys.articles(filters),
-    queryFn: () => fetchAdminArticles(filters),
+    queryFn: () => adminApi.fetchAdminArticles(filters),
   });
 }
 
 export function useAdminArticle(id: string) {
   return useQuery<AdminArticle, ApiError>({
     queryKey: adminQueryKeys.article(id),
-    queryFn: () => fetchAdminArticle(id),
+    queryFn: () => adminApi.fetchAdminArticle(id),
     enabled: Boolean(id),
     retry: false,
   });
@@ -106,7 +92,7 @@ export function useAdminArticle(id: string) {
 export function useSaveArticle() {
   const invalidate = useInvalidateAdmin();
   return useMutation<AdminArticle, ApiError, { id?: string; input: ArticleInput }>({
-    mutationFn: ({ id, input }) => (id ? updateAdminArticle(id, input) : createAdminArticle(input)),
+    mutationFn: ({ id, input }) => (id ? adminApi.updateAdminArticle(id, input) : adminApi.createAdminArticle(input)),
     onSuccess: invalidate,
   });
 }
@@ -114,7 +100,7 @@ export function useSaveArticle() {
 export function useArticleTransition() {
   const invalidate = useInvalidateAdmin();
   return useMutation<AdminArticle, ApiError, { id: string; action: WorkflowAction; note?: string }>({
-    mutationFn: ({ id, action, note }) => transitionAdminArticle(id, action, note),
+    mutationFn: ({ id, action, note }) => adminApi.transitionAdminArticle(id, action, note),
     onSuccess: invalidate,
   });
 }
@@ -124,7 +110,7 @@ export function useArticleTransition() {
 export function useAdminUsers(search: string, enabled = true) {
   return useQuery<AdminUser[], ApiError>({
     queryKey: adminQueryKeys.users(search),
-    queryFn: () => fetchAdminUsers(search),
+    queryFn: () => adminApi.fetchAdminUsers(search),
     enabled,
   });
 }
@@ -132,7 +118,7 @@ export function useAdminUsers(search: string, enabled = true) {
 export function useSetUserRole() {
   const invalidate = useInvalidateAdmin();
   return useMutation<AdminUser, ApiError, { userId: string; role: Exclude<AppRole, "guest"> }>({
-    mutationFn: ({ userId, role }) => setAdminUserRole(userId, role),
+    mutationFn: ({ userId, role }) => adminApi.setAdminUserRole(userId, role),
     onSuccess: invalidate,
   });
 }

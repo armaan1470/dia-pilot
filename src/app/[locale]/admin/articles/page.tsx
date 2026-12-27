@@ -36,6 +36,7 @@ export default function AdminArticlesScreen() {
         status: article.approvalStatus,
         version: article.version,
         updatedAt: article.updatedAt,
+        isLive: article.isLive,
         hasReviewNote: article.approvalStatus === "draft" && Boolean(article.reviewNote),
       }))}
     />

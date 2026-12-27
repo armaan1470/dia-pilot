@@ -122,6 +122,9 @@ export function ServiceEditor({ role, service }: ServiceEditorProps) {
   });
   const { register, handleSubmit, formState, reset, setError, getValues } = form;
 
+  // Patients may already have links to a published item.
+  const isSlugLocked = Boolean(service?.publishedAt);
+
   const handleSave = handleSubmit(async (values) => {
     try {
       const saved = await save.mutateAsync({ id: service?.id, input: toServiceInput(values) });
@@ -177,7 +180,8 @@ export function ServiceEditor({ role, service }: ServiceEditorProps) {
         <>
           <TextInput
             label={t("fields.slug")}
-            helperText={t("fields.slugHelp")}
+            helperText={t(isSlugLocked ? "fields.slugLocked" : "fields.slugHelp")}
+            readOnly={isSlugLocked}
             error={formState.errors.slug?.message}
             dir="ltr"
             autoCapitalize="none"

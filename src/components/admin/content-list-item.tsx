@@ -18,6 +18,8 @@ export interface ContentListItemProps {
   /** Optional leading label, e.g. "Service" on the overview's mixed list. */
   typeLabel?: string;
   hasReviewNote?: boolean;
+  /** Marks an item whose approved version is live while its edit isn't. */
+  isLive?: boolean;
 }
 
 export const ContentListItem: React.FC<ContentListItemProps> = ({
@@ -29,6 +31,7 @@ export const ContentListItem: React.FC<ContentListItemProps> = ({
   updatedAt,
   typeLabel,
   hasReviewNote = false,
+  isLive = false,
 }) => {
   const t = useTranslations("admin");
   const format = useFormatter();
@@ -41,6 +44,9 @@ export const ContentListItem: React.FC<ContentListItemProps> = ({
       <div className="flex-1 min-w-0 space-y-1.5">
         <div className="flex items-center gap-2 flex-wrap">
           <StatusBadge status={status} />
+          {isLive && status !== "approved" && (
+            <span className="text-[11px] font-semibold text-emerald-300">{t("list.live")}</span>
+          )}
           {typeLabel && (
             <span className="text-[11px] font-semibold text-slate-400">{typeLabel}</span>
           )}
