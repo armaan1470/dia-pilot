@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/routing";
 import { PageHeader } from "@/components/navigation/page-header";
 import { AppleEmoji } from "@/components/ui/apple-emoji";
 import { ServiceDetailView } from "@/components/content/service-detail-view";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { ErrorState } from "@/components/feedback/error-state";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { serviceCategoryData } from "@/lib/data/services-categories";
 import { useServiceDetail } from "@/hooks/queries/use-services";
 import { ApiError } from "@/lib/api/services";
@@ -19,9 +22,9 @@ export default function ServiceDetailScreen() {
 }
 
 function ServiceDetailContent({ serviceId }: { serviceId: string }) {
-  const locale = useLocale();
+  const router = useRouter();
   const t = useTranslations("services");
-  const isRtl = locale === "ar";
+  const tCommon = useTranslations("common");
 
   const categoryConfig =
     serviceCategoryData[serviceId] ?? serviceCategoryData["diabetes-care"];
@@ -31,6 +34,7 @@ function ServiceDetailContent({ serviceId }: { serviceId: string }) {
     isLoading: loading,
     error,
     isError: hasError,
+    refetch,
   } = useServiceDetail(serviceId);
 
   const notFound = error instanceof ApiError && error.status === 404;
@@ -45,7 +49,7 @@ function ServiceDetailContent({ serviceId }: { serviceId: string }) {
           subtitle={
             <span className="inline-block h-3.5 w-24 rounded bg-white/20 animate-pulse mt-0.5" />
           }
-          brandTag={isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+          brandTag={tCommon("brandTag")}
           showBack
           fallbackHref="/services"
           theme={categoryConfig.theme}
@@ -84,16 +88,19 @@ function ServiceDetailContent({ serviceId }: { serviceId: string }) {
     return (
       <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white relative overflow-y-auto no-scrollbar pb-10">
         <PageHeader
-          title={t("serviceNotFound")}
-          brandTag={isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+          title={t("title")}
+          brandTag={tCommon("brandTag")}
           showBack
           fallbackHref="/services"
           theme={categoryConfig.theme}
           watermark={<AppleEmoji name={categoryConfig.emojiName} size={80} />}
         />
-        <div className="px-5 py-8 text-center space-y-3">
-          <p className="text-sm text-slate-400">{t("serviceNotFound")}</p>
-        </div>
+        <EmptyState
+          title={t("serviceNotFound")}
+          description={t("serviceNotFoundHint")}
+          actionLabel={t("backToServices")}
+          onAction={() => router.replace("/services")}
+        />
       </div>
     );
   }
@@ -103,17 +110,13 @@ function ServiceDetailContent({ serviceId }: { serviceId: string }) {
       <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white relative overflow-y-auto no-scrollbar pb-10">
         <PageHeader
           title={t("title")}
-          brandTag={isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+          brandTag={tCommon("brandTag")}
           showBack
           fallbackHref="/services"
           theme={categoryConfig.theme}
           watermark={<AppleEmoji name={categoryConfig.emojiName} size={80} />}
         />
-        <div className="px-5 py-8 text-center space-y-3">
-          <p role="alert" className="text-sm text-red-300">
-            {t("servicesError")}
-          </p>
-        </div>
+        <ErrorState message={t("servicesError")} onRetry={() => refetch()} />
       </div>
     );
   }

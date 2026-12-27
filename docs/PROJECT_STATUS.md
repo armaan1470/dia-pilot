@@ -1,119 +1,121 @@
 # DiaPilot: Project Status and Work Split
 
-> Updated: 26 December 2026 · Branch: `backend-int`
-> For the developer taking over the **UI** and **Supabase / login** work.
+> Updated: 27 December 2026 · Branch: `backend-int`
+> For Armaan (UI, Supabase, login) and Ahmad (backend and APIs).
 
 ## 1. Summary
 
 - **Phase 1** (patient app) was demoed and the client approved it.
-- **Phase 2** is now the admin panel plus the roles behind it. The admin screens are built, but they run on demo data only.
+- **Phase 2** is the admin panel plus the roles behind it. The admin screens are built, but they run on demo data only.
+- **Login works again.** The Supabase project was paused and has been restored.
+- **Roles are live.** Every login token now contains `app_role`, so Ahmad can start on backend role checks (section 3).
 - **NAFATH login is postponed** by the client. We keep the current email + password login.
 - **Phase 3** (AI safety rules, analytics, CI/CD, monitoring) has not started.
-- **Login is currently broken:** the Supabase project in our `.env` can't be reached. This is the first thing to fix (section 4.1).
 
 ## 2. Who does what
 
 | Area | Owner |
 |---|---|
-| All screens and components, Arabic/English text, RTL | **You** |
-| Supabase: project, tables, security rules, login, registration, guest mode, roles | **You** |
+| All screens and components, Arabic/English text, RTL | **Armaan** |
+| Supabase: project, tables, security rules, login, registration, guest mode, roles | **Armaan** |
 | NestJS backend (`diapilot` repo), admin and article APIs, chat API | **Ahmad** |
 | Next.js API routes (`src/app/api/*`) and API clients (`src/lib/api/*`) | **Ahmad** |
 | Phase 3 safety engine and analytics APIs | **Ahmad** |
 
-Ahmad is the API developer. If a screen needs data that has no API yet, agree on the fields with Ahmad first, then build it against mock data in `src/lib/mocks/`.
+If a screen needs data that has no API yet, agree on the fields first, then build it against mock data in `src/lib/mocks/`.
 
-## 3. Current status
+## 3. For Ahmad: what you can use now, and what we need
+
+**Ready to use**
+
+- Read the role from the top-level `app_role` claim in the Supabase access token. Values: `guest`, `patient`, `clinical_reviewer`, `admin`. Please don't read it from `user_metadata`, which users can change.
+- Real sign-ins returned the right value for an Admin, a Clinical Reviewer and a guest.
+- A role change reaches the token at the next refresh, up to 1 hour later, or after signing out and in.
+- One Admin and one Clinical Reviewer account exist for testing. Ask Armaan for access.
+
+**Needed from you**
+
+- [ ] **Service details.** The services API returns 10 services, but location, working hours, contact and booking are empty for all of them.
+- [ ] **Documents screen.** Decide with Armaan whether it should list articles. Items do nothing when tapped, and nothing links to the article page.
+- [ ] **Chat rating API**, so 👍 / 👎 can be added.
+- [ ] **Chat history**, if conversations should survive a refresh. Agree on the fields with Armaan.
+- [ ] **Appointments and health records.** Both screens now show empty states. Tell Armaan if an API is planned.
+
+## 4. Current status
 
 | Feature | Status | Notes |
 |---|---|---|
 | Splash, language, onboarding | Built | |
-| Login, registration, guest mode | Built, **not working now** | Supabase unreachable |
-| AI chat | Built, uses the real backend | No copy, rating or "new conversation" button. Messages are lost on refresh |
-| Services list and detail | Built, uses the real backend | |
-| Documents (`/knowledge`, `/documents`) | Static | Items do nothing when tapped |
-| Article detail (`/knowledge/[articleId]`) | Mock data | No patient screen links to it |
-| Appointments, health records | Static | Invented sample data |
-| Notifications | Static | Switches are not saved |
-| Profile | Partly real | Name and diabetes type are real; the three numbers at the top are invented |
+| Login | Working | Checked with a real account in both languages. "Forgot password" is postponed |
+| Registration, guest mode | Built | Registration was checked with simulated Supabase replies; both still need a real run in the app |
+| AI chat | Built, uses the real backend | Has copy and "New chat". No rating. Messages are lost on refresh |
+| Services list and detail | Built, uses the real backend | Loading, error with retry, no results and not found are all handled |
+| Documents (`/knowledge`, `/documents`) | Static | Sample files. Items do nothing when tapped |
+| Article detail (`/knowledge/[articleId]`) | Mock data | An unknown article shows "not found" |
+| Appointments, health records | Empty states | Invented data removed; waiting for real data |
+| Notifications, privacy | Static | Switches are not saved. "Request deletion" does nothing |
+| Help | Static | Contact details are not confirmed (section 8) |
+| Profile | Real data | Invented numbers removed |
 | Admin panel (`/admin`) | Screens built | Mock data, stored in the browser only |
-| Admin / Clinical Reviewer roles | Code written | SQL not known to be applied; never tested on a real Supabase project |
+| Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat |
 
-## 4. Your tasks: Supabase and login
+## 5. Done since 26 December
 
-### 4.1 Get Supabase running again (do this first)
+**Supabase and login**
 
-The address in `.env`, `oqrcmuxlqasewgnyagkf.supabase.co`, does not exist in DNS. The project is probably paused or deleted, or the URL is wrong. Without it, nobody can sign in or continue as a guest, so chat, services and profile can't be opened.
+- Restored the project. Email and anonymous sign-in are on; email confirmation is off.
+- Added the `profiles` migration to the repo. Users can read and change only their own row, and cannot write `national_id`.
+- Applied the `profiles` and `user_roles` migrations to the live project and turned on the access token hook.
+- Failed profile saves are now shown, and retrying works. Before, the account was created without a profile and the user was not told.
+- Date of birth is saved as picked. It was being stored one day early in Saudi time.
+- The login field now asks for an email only.
 
-1. Check the project in the Supabase dashboard and restore it if it is paused.
-2. If it is gone, create a new one and share the new URL and key privately. Update every environment that uses them.
-3. Under Authentication, enable **Email** and **Anonymous sign-ins** (guest mode needs the second).
+**Admin panel**
 
-### 4.2 Save the `profiles` table in the repo
+- Tested the real login with mock mode off.
+- Admin actions now use the signed-in person's role. Before, a real reviewer could not approve or return content.
+- With mock mode off, every admin screen shows a "Demo data" notice, because nothing is saved to a server yet. Don't give real staff access until the APIs are connected.
 
-`profiles` was created by hand in the dashboard and has no SQL in the repo. Add a migration in `supabase/migrations/`. The app expects these columns (`src/types/auth.ts`):
+**UI**
 
-| Column | Values |
-|---|---|
-| `id` | Same ID as the Supabase auth user |
-| `full_name`, `email`, `phone` | Text, can be empty |
-| `gender` | `male`, `female`, `other`, or empty |
-| `dob` | Date, can be empty |
-| `diabetes_type` | `type1`, `type2`, `gestational`, `pre`, `other`, or empty |
-| `is_guest` | True / false |
-| `national_id` | Reserved for NAFATH. Users must not be able to write it |
-| `created_at`, `updated_at` | Timestamps |
+- Removed all invented health data from profile, appointments and health records.
+- Chat has a copy button and "New chat", and Arabic message bubbles line up with the screen edges.
+- Moved all screen text into `messages/ar.json` and `messages/en.json`. Add new text there, never in the code.
+- Added loading, empty and error states, a "page not found" screen and an error screen.
+- `pnpm lint` reports 0 problems.
 
-Turn on Row Level Security so each user can read and change **only their own row**. This table holds health data, so test it with two accounts.
+## 6. Armaan: what is left
 
-### 4.3 Turn on roles
+- [ ] Test registration, guest mode and chat with real accounts.
+- [ ] Check that a guest who registers gets the `patient` role straight away. The token may keep `guest` until it refreshes.
+- [ ] Show Supabase error messages in Arabic. They still appear in English.
+- [ ] Check the date of birth on the two older full accounts. It may be one day early.
+- [ ] Save the notification and privacy switches, and make "Request deletion" work. Agree on where this is stored first.
+- [ ] Fix the Help answer that says users can edit their diagnosis in Profile. They can't.
+- [ ] **Consent screen** before the first chat. It is in the original scope but was never built. Confirm with the project lead before starting.
+- [ ] **Forgot password** (postponed). It needs a request screen and a "set new password" screen. The second must open without a session, so add it to `PUBLIC_ROUTES` in `src/lib/supabase/middleware.ts` and `src/components/providers/auth-provider.tsx`, and to the redirect URLs in Supabase.
 
-1. Run `supabase/migrations/20261022000000_user_roles.sql`.
-2. Enable the access token hook. Steps are in `supabase/README.md`.
-3. Add one Admin and one Clinical Reviewer to `user_roles`, using their user IDs.
-4. Sign out and back in, then check that the token contains `app_role`.
+If email confirmation is ever turned on, registration will also need a "check your email" screen and another way to create the profile, because new users would have no session yet.
 
-The backend will read the same `app_role` value, so **please don't rename it or its values**: `guest`, `patient`, `clinical_reviewer`, `admin`. Tell Ahmad when this is ready.
+## 7. Ahmad: what is left
 
-### 4.4 Fix the login gaps
-
-- [ ] **Forgot password** does nothing. Build the request screen and the "set new password" screen. The new-password page must open without a session, so add it to `PUBLIC_ROUTES` in both `src/lib/supabase/middleware.ts` and `src/components/providers/auth-provider.tsx`. Also add its URL to the allowed redirect URLs in Supabase.
-- [ ] **The login field says "Phone or email"**, but only email works. Change the label and placeholder in both languages.
-- [ ] **Profile save errors are ignored** in `src/lib/auth/auth-store.ts`, so an account can be created without its profile.
-- [ ] **Email confirmation is not handled.** Decide whether it is on. If it is, a new user has no session yet, so registration needs a "check your email" screen, and the profile must be created another way, such as a database trigger.
-
-## 5. Your tasks: UI
-
-### Do first
-
-- [ ] **Remove the invented health data.** Every user, guests included, sees "12 appointments", "3 active plans" and "Last HbA1c 8.2%" on the profile. Health records and appointments also show invented results and doctors. Use empty states until real data exists.
-- [ ] **Make document items open something**, or remove the tap styling. Agree with Ahmad whether this screen should list articles, because nothing links to the article page now.
-
-### Then
-
-- [ ] **Chat:** add copy, 👍 / 👎 and "new conversation". Copy and new conversation need no API. Rating needs one.
-- [ ] **Consent screen** before the first chat. This is in the original scope but was never built. Confirm with the project lead before starting.
-- [ ] **Move text into `messages/ar.json` and `messages/en.json`.** Many screens still write Arabic and English directly in the code (`isRtl ? "..." : "..."`). Help, appointments, health records and profile have the most.
-- [ ] **Loading, empty and error states** for screens that will move from static to real data.
-- [ ] **Lint:** `pnpm lint` reported 11 errors at the last check.
-
-### Admin panel
-
-The screens cover the overview, services, articles, preview, approval and user roles. You can change the design freely. Ahmad will replace the mock data inside `src/lib/api/admin.ts`, so please leave that file and the types in `src/lib/admin/types.ts` as they are, or agree on changes first.
-
-Content moves through: **Draft → In review → Published → Retired**. A reviewer can also return it to draft with a note. For now, admins can't approve and reviewers can't edit; the client has not confirmed this rule.
-
-## 6. What Ahmad is doing (APIs)
-
-1. Check the login token and role in the backend, and protect `/chat`, which is open to anyone today.
+1. Check the login token and role in the backend, and protect `/chat`, which is open to anyone today. **Roles are ready, so this can start now.**
 2. Build the services, articles, approval and user-role APIs.
-3. Connect the admin panel and the article pages to them.
+3. Connect the admin panel and the article pages to them, by replacing the mock data inside `src/lib/api/admin.ts`. Please agree with Armaan before changing the types in `src/lib/admin/types.ts`. Once no demo data is left, remove `DemoDataNotice` from `src/components/admin/admin-screen.tsx` and `setSignedInActor` from `src/lib/admin/mock-session.ts` and `admin-guard.tsx`.
 4. Add the chat rating API.
 5. Start Phase 3: intent and risk classification, then the configurable safety-rules engine.
 
-Steps 1 and 3 can only be tested end to end once Supabase works and the roles are on (4.1 and 4.3).
+Content moves through: **Draft → In review → Published → Retired** (`draft`, `pending_approval`, `approved`, `retired` in the code). A reviewer can also return it to draft with a note. For now, admins can't approve and reviewers can't edit; the client has not confirmed this rule.
 
-## 7. Running the project
+## 8. Waiting on the client
+
+- Written confirmation that NAFATH is postponed.
+- Whether error logging and the security review, both in the signed Phase 2 scope, are still wanted.
+- Who approves content, and who the first real Admin and Clinical Reviewer are.
+- Approved text for services, articles and consent.
+- Help screen details: phone number, support email, clinic hours, and whether there really is a "licensed nursing support team".
+
+## 9. Running the project
 
 ```bash
 pnpm install
@@ -131,25 +133,17 @@ Create `.env.local`. Ask for the values privately; env files are not in git.
 | `DIAPILOT_API_URL` | Backend address: the hosted one, or `http://127.0.0.1:3002` for a local backend |
 | `NEXT_PUBLIC_ADMIN_MOCK` | `true` opens the admin panel with demo data and no login |
 
-- With mock mode on, `/en/admin` and `/ar/admin` work even while Supabase is down, so you can start on the admin UI straight away.
 - **Never set `NEXT_PUBLIC_ADMIN_MOCK=true` in production.** It skips the admin login check.
 - Never put the Supabase **service role** key in a `NEXT_PUBLIC_` variable or in the repo.
 
-## 8. UI rules
+## 10. UI rules
 
 - Mobile only. No tablet or desktop layouts.
 - Build Arabic (default, RTL) and English together, and check both.
 - Use the theme colours and existing components. Read `docs/DESIGN_SYSTEM.md` first.
 - Base access on the user ID and role, never on the email address. This lets us add NAFATH later without changing roles or data.
 
-## 9. Waiting on the client
-
-- Written confirmation that NAFATH is postponed.
-- Whether error logging and the security review, both in the signed Phase 2 scope, are still wanted.
-- Who approves content, and who the first Admin and Clinical Reviewer are.
-- Approved text for services, articles and consent.
-
-## 10. More detail
+## 11. More detail
 
 | Document | Contents |
 |---|---|

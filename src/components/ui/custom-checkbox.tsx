@@ -8,7 +8,6 @@ export interface CustomCheckboxProps {
   checked: boolean;
   className?: string;
   size?: "sm" | "md" | "lg";
-  iconSizes?: "sm" | "md" | "lg";
 }
 
 export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
@@ -20,12 +19,6 @@ export const CustomCheckbox: React.FC<CustomCheckboxProps> = ({
     sm: "w-5 h-5",
     md: "w-6 h-6",
     lg: "w-7 h-7",
-  }[size];
-
-  const iconSizes = {
-    sm: "w-3 h-3 stroke-[3]",
-    md: "w-3.5 h-3.5 stroke-[3.5]",
-    lg: "w-4 h-4 stroke-[3.5]",
   }[size];
 
   if (checked) {

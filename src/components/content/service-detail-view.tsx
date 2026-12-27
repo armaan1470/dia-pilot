@@ -23,6 +23,7 @@ export function ServiceDetailView({ service, onBack, isPreview = false }: Servic
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("services");
+  const tCommon = useTranslations("common");
   const isRtl = locale === "ar";
 
   const openChat = () => {
@@ -60,12 +61,8 @@ export function ServiceDetailView({ service, onBack, isPreview = false }: Servic
     <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white relative overflow-y-auto no-scrollbar select-none pb-[max(2.5rem,env(safe-area-inset-bottom,0px))]">
       <PageHeader
         title={isRtl ? service.nameAr : service.nameEn}
-        subtitle={
-          isRtl
-            ? String(topics.length) + " موضوعات"
-            : String(topics.length) + " topics"
-        }
-        brandTag={isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+        subtitle={t("topicCount", { count: topics.length })}
+        brandTag={tCommon("brandTag")}
         showBack
         onBack={onBack}
         fallbackHref="/services"
@@ -147,12 +144,8 @@ export function ServiceDetailView({ service, onBack, isPreview = false }: Servic
         )}
 
         <AskAIBanner
-          title={isRtl ? "اسأل المساعد الذكي" : "Ask AI Assistant"}
-          subtitle={
-            isRtl
-              ? "احصل على إجابات فورية مخصصة"
-              : "Get personalised answers instantly"
-          }
+          title={t("askAiTitle")}
+          subtitle={t("askAiSubtitle")}
           gradientClass={config.aiGradient}
           onClick={openChat}
         />

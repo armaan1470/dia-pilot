@@ -6,6 +6,7 @@ import { LogOut } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
 import { IconButton } from "@/components/buttons/icon-button";
 import { SectionHeader } from "@/components/navigation/section-header";
+import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
 import { AdminScreen } from "@/components/admin/admin-screen";
 import { ContentListItem } from "@/components/admin/content-list-item";
@@ -24,6 +25,13 @@ export default function AdminOverviewScreen() {
   const counts = useContentCounts();
   const pendingServices = useAdminServices(PENDING);
   const pendingArticles = useAdminArticles(PENDING);
+
+  const hasError = counts.isError || pendingServices.isError || pendingArticles.isError;
+  const retryAll = () => {
+    counts.refetch();
+    pendingServices.refetch();
+    pendingArticles.refetch();
+  };
 
   const isPendingLoading = pendingServices.isLoading || pendingArticles.isLoading;
   const pendingItems = [
@@ -71,6 +79,11 @@ export default function AdminOverviewScreen() {
     >
       {session.isMock && <MockSessionCard />}
 
+      {hasError ? (
+        <ErrorState title={t("list.loadError")} retryLabel={t("list.retry")} onRetry={retryAll} />
+      ) : (
+        <>
+
       <section>
         <SectionHeader
           title={t("overview.services")}
@@ -107,6 +120,8 @@ export default function AdminOverviewScreen() {
           </p>
         )}
       </section>
+        </>
+      )}
     </AdminScreen>
   );
 }

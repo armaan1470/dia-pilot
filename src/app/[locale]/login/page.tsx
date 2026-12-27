@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter, Link } from "@/i18n/routing";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -17,10 +17,8 @@ import { User, ArrowRight, AlertCircle } from "lucide-react";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const locale = useLocale();
   const t = useTranslations("auth");
   const tCommon = useTranslations("common");
-  const isRtl = locale === "ar";
 
   const [isLoading, setIsLoading] = React.useState(false);
   const [isGuestLoading, setIsGuestLoading] = React.useState(false);
@@ -34,22 +32,16 @@ export default function LoginScreen() {
         identifier: z
           .string()
           .min(1, {
-            message: isRtl
-              ? "يرجى إدخال البريد الإلكتروني"
-              : "Please enter your email",
+            message: t("validation.emailRequired"),
           })
           .email({
-            message: isRtl
-              ? "صيغة البريد الإلكتروني غير صحيحة"
-              : "Invalid email format",
+            message: t("validation.emailInvalid"),
           }),
         password: z.string().min(1, {
-          message: isRtl
-            ? "يرجى إدخال كلمة المرور"
-            : "Please enter your password",
+          message: t("validation.passwordRequired"),
         }),
       }),
-    [isRtl]
+    [t]
   );
 
   type LoginFormValues = z.infer<typeof loginSchema>;
@@ -76,10 +68,8 @@ export default function LoginScreen() {
     } else {
       setAuthError(
         res.error?.includes("Invalid login credentials")
-          ? isRtl
-            ? "بيانات الدخول غير صحيحة. يرجى التأكد من البريد وكلمة المرور"
-            : "Invalid login credentials. Please check your email and password."
-          : res.error || (isRtl ? "حدث خطأ أثناء تسجيل الدخول" : "Failed to sign in")
+          ? t("errors.invalidCredentials")
+          : res.error || t("errors.signInFailed")
       );
     }
   };
@@ -94,10 +84,7 @@ export default function LoginScreen() {
       router.replace("/chat");
     } else {
       setAuthError(
-        res.error ||
-          (isRtl
-            ? "تعذر تسجيل الدخول كزائر، يرجى المحاولة لاحقاً"
-            : "Unable to continue as guest. Please try again.")
+        res.error || t("errors.guestFailed")
       );
     }
   };
@@ -109,7 +96,7 @@ export default function LoginScreen() {
         <div className="relative w-32 h-w-32 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,#4794FF_0%,#091A32_100%)] flex items-center justify-center my-2">
           <Image
             src="/mascots/login-avatar.png"
-            alt="DiaPilot Mascot"
+            alt=""
             width={125}
             height={125}
             className="object-contain drop-shadow-md"
@@ -118,12 +105,10 @@ export default function LoginScreen() {
         </div>
 
         <h1 className="text-2xl font-black tracking-tight text-white">
-          {isRtl ? "ديا-بايلوت" : "DiaPilot"}
+          {tCommon("appName")}
         </h1>
         <p className="text-xs text-slate-400 mt-0.5 max-w-xs">
-          {isRtl
-            ? "المساعد الذكي الشامل لرعاية السكري"
-            : "AI-Powered Diabetes Care Companion"}
+          {t("tagline")}
         </p>
       </div>
 
@@ -154,8 +139,8 @@ export default function LoginScreen() {
                 render={({ field, fieldState }) => (
                   <TextInput
                     {...field}
-                    label={t("phoneOrEmail")}
-                    placeholder={t("phonePlaceholder")}
+                    label={t("email")}
+                    placeholder={t("emailPlaceholder")}
                     leftIcon={<User className="w-4 h-4 text-slate-400" />}
                     autoComplete="username"
                     error={fieldState.error?.message}

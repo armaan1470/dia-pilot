@@ -2,7 +2,7 @@
 
 SQL for the Supabase project (auth users, `profiles`, roles). Files in `migrations/` run in filename order.
 
-> `public.profiles` was created in the dashboard during Phase 1 and is not yet captured here (see Phase 2 task 1.2).
+> Live project (27 December 2026): both migrations are applied and the access token hook is on. The steps below are for setting up a new project.
 
 ## Applying a migration
 

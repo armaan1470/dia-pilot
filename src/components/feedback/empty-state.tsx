@@ -33,7 +33,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <div className="relative w-28 h-28 mb-2">
           <Image
             src="/mascots/Robo head.png"
-            alt="DiaPilot Mascot"
+            alt=""
             width={112}
             height={112}
             className="object-contain"

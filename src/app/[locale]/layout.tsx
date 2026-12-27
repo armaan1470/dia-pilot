@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { DesktopOnlyNotice } from "@/components/layout/desktop-only-notice";
@@ -30,15 +30,25 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  title: "DiaPilot — Your Smart Diabetes Companion",
-  description: "Bilingual AI-powered diabetes education and health companion.",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "DiaPilot",
-  },
-};
+export async function generateMetadata({
+  params,
+}: Pick<LocaleLayoutProps, "params">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: locale === "en" ? "en" : "ar",
+    namespace: "common",
+  });
+
+  return {
+    title: `${t("appName")} — ${t("appTagline")}`,
+    description: t("metaDescription"),
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: t("appName"),
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

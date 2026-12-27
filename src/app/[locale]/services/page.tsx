@@ -11,8 +11,9 @@ import { SearchInput } from "@/components/inputs/search-input";
 import { AppleEmoji, type AppleEmojiName } from "@/components/ui/apple-emoji";
 import { ArrowRight } from "lucide-react";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { ErrorState } from "@/components/feedback/error-state";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { useServices } from "@/hooks/queries/use-services";
-import type { ServiceRecord } from "@/lib/api/services";
 
 const servicePresentation: Record<
   string,
@@ -34,6 +35,8 @@ export default function ServicesScreen() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("services");
+  const tCommon = useTranslations("common");
+  const tDashboard = useTranslations("dashboard");
   const isRtl = locale === "ar";
 
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -41,6 +44,7 @@ export default function ServicesScreen() {
     data: services = [],
     isLoading: loading,
     isError: hasError,
+    refetch,
   } = useServices();
 
   const filteredServices = services.filter((service) => {
@@ -58,7 +62,7 @@ export default function ServicesScreen() {
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
-        brandTag={isRtl ? "ديا - بايلوت" : "DIAPILOT"}
+        brandTag={tCommon("brandTag")}
         theme="blue"
       />
 
@@ -70,7 +74,7 @@ export default function ServicesScreen() {
           <div className="absolute right-10 rtl:right-auto rtl:left-10 top-1 size-36 pointer-events-none select-none opacity-20 -rotate-6 transition-transform group-hover:scale-105">
             <Image
               src="/mascots/Robo head.png"
-              alt="DiaPilot Assistant"
+              alt=""
               width={128}
               height={128}
               className="object-contain drop-shadow-xl"
@@ -81,14 +85,14 @@ export default function ServicesScreen() {
             <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full w-fit">
               <span className="size-1.5 rounded-full bg-[#7BF1A8] shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
               <span className="text-xs font-medium text-white tracking-wider">
-                {isRtl ? "مدعوم بالذكاء الاصطناعي • متصل" : "AI Powered · Online"}
+                {tDashboard("online")}
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight mt-1">
-              {isRtl ? "تحدث مع ديا-بايلوت" : "Chat with DiaPilot"}
+              {tDashboard("aiShortcut")}
             </h3>
             <p className="text-xs sm:text-sm text-cyan-100/60 font-normal">
-              {isRtl ? "اسأل أي شيء عن صحتك" : "Ask anything about your health"}
+              {tDashboard("aiShortcutSubtitle")}
             </p>
           </div>
 
@@ -115,9 +119,13 @@ export default function ServicesScreen() {
               <LoadingSkeleton type="card" count={6} />
             </div>
           ) : hasError ? (
-            <p role="alert" className="px-1 text-sm text-red-300">{t("servicesError")}</p>
+            <ErrorState message={t("servicesError")} onRetry={() => refetch()} />
           ) : filteredServices.length === 0 ? (
-            <p className="px-1 text-sm text-slate-400">{t("noServices")}</p>
+            <EmptyState
+              showMascot={false}
+              title={searchQuery.trim() ? t("noResults") : t("noServices")}
+              description={searchQuery.trim() ? t("noResultsHint") : t("noServicesHint")}
+            />
           ) : (
             <div className="grid grid-cols-2 gap-3.5">
               {filteredServices.map((service) => {
