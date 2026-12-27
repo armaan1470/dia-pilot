@@ -454,6 +454,7 @@
     "exit": "Back to app",
     "mock": {
       "title": "Mock session",
+      "noticeTitle": "Demo data",
       "description": "Demo data saved in this browser only. Nothing is sent to the server.",
       "viewAs": "View as",
       "reset": "Reset demo data",

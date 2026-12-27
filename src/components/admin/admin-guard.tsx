@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { setSignedInActor } from "@/lib/admin/mock-session";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
 
 const subscribeNoop = () => () => {};
@@ -16,7 +17,14 @@ const subscribeNoop = () => () => {};
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   // Admin data and the mock session live in browser storage, so render on the client only.
   const isMounted = React.useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const { role, isLoading } = useAdminSession();
+  const { role, userId, fullName, isMock, isLoading } = useAdminSession();
+
+  // Layout effect: the actor must be set before any admin screen loads or changes data.
+  React.useLayoutEffect(() => {
+    if (isMock || !role || !userId) return;
+    setSignedInActor({ role, userId, fullName });
+    return () => setSignedInActor(null);
+  }, [isMock, role, userId, fullName]);
 
   if (!isMounted || isLoading) {
     return (

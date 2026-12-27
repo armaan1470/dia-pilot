@@ -8,6 +8,7 @@ import {
   BottomNavigation,
   type BottomNavigationTab,
 } from "@/components/navigation/bottom-navigation";
+import { DemoDataNotice } from "@/components/admin/demo-data-notice";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
 import { PERMISSIONS } from "@/lib/admin/workflow";
 import { cn } from "@/lib/utils";
@@ -28,11 +29,16 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   className,
 }) => {
   const t = useTranslations("admin");
+  const { isMock } = useAdminSession();
 
   return (
     <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white relative overflow-y-auto no-scrollbar select-none pb-[max(7.5rem,calc(6rem+env(safe-area-inset-bottom,0px)))]">
       <PageHeader brandTag={t("brandTag")} theme="slate" {...header} />
-      <div className={cn("px-5 pt-4 space-y-4", className)}>{children}</div>
+      <div className={cn("px-5 pt-4 space-y-4", className)}>
+        {/* Mock mode has its own card. Remove this notice once lib/api/admin.ts calls the real API. */}
+        {!isMock && <DemoDataNotice />}
+        {children}
+      </div>
       {actionBar ?? <AdminBottomNavigation />}
     </div>
   );
