@@ -20,7 +20,10 @@ interface AuthState {
   clearError: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+const getErrorMessage = (err: unknown, fallback: string) =>
+  err instanceof Error && err.message ? err.message : fallback;
+
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   profile: null,
   isLoading: true,
@@ -57,7 +60,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           full_name: "Guest User",
           is_guest: true,
         };
-        await supabase.from("profiles").upsert(guestProfile);
+        const { error: profileError } = await supabase.from("profiles").upsert(guestProfile);
+        if (profileError) console.error("Guest profile was not saved:", profileError.message);
         set({
           user,
           profile: guestProfile as Profile,
@@ -95,7 +99,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           isLoading: false,
         });
       });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Auth initialization error:", err);
       set({ isLoading: false });
     }
@@ -129,8 +133,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
 
       return { success: true };
-    } catch (err: any) {
-      const msg = err.message || "Failed to sign in";
+    } catch (err) {
+      const msg = getErrorMessage(err, "Failed to sign in");
       set({ isLoading: false, error: msg });
       return { success: false, error: msg };
     }
@@ -140,71 +144,58 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const supabase = createClient();
-      const currentUser = get().user;
+      const email = input.email.trim();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const currentUser = session?.user;
+      let account: User | null;
 
-      // If user is currently an Anonymous Guest, upgrade account in place!
-      if (currentUser?.is_anonymous) {
-        const { data: updatedUser, error: updateError } = await supabase.auth.updateUser({
-          email: input.email.trim(),
+      if (
+        currentUser &&
+        !currentUser.is_anonymous &&
+        currentUser.email?.toLowerCase() === email.toLowerCase()
+      ) {
+        // An earlier attempt created this account but could not save its profile: only retry the save.
+        account = currentUser;
+      } else if (currentUser?.is_anonymous) {
+        // Guest: upgrade the account in place so its user ID and history carry over.
+        const { data, error } = await supabase.auth.updateUser({
+          email,
           password: input.password,
         });
-
-        if (updateError) {
-          set({ isLoading: false, error: updateError.message });
-          return { success: false, error: updateError.message };
+        if (error) {
+          set({ isLoading: false, error: error.message });
+          return { success: false, error: error.message };
         }
-
-        // Upsert full patient profile
-        const newProfile: Partial<Profile> = {
-          id: updatedUser.user.id,
-          full_name: input.fullName.trim(),
-          email: input.email.trim(),
-          phone: input.mobileNumber.trim(),
-          gender: input.gender,
-          dob: input.dob ?? null,
-          diabetes_type: input.diabetesType,
-          is_guest: false,
-        };
-
-        await supabase.from("profiles").upsert(newProfile);
-
-        set({
-          user: updatedUser.user,
-          profile: newProfile as Profile,
-          isGuest: false,
-          isLoading: false,
-        });
-
-        return { success: true };
-      }
-
-      // Standard New User Registration
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: input.email.trim(),
-        password: input.password,
-        options: {
-          data: {
-            full_name: input.fullName.trim(),
-            phone: input.mobileNumber.trim(),
+        account = data.user;
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password: input.password,
+          options: {
+            data: {
+              full_name: input.fullName.trim(),
+              phone: input.mobileNumber.trim(),
+            },
           },
-        },
-      });
-
-      if (signUpError) {
-        set({ isLoading: false, error: signUpError.message });
-        return { success: false, error: signUpError.message };
+        });
+        if (error) {
+          set({ isLoading: false, error: error.message });
+          return { success: false, error: error.message };
+        }
+        account = data.user;
       }
 
-      if (!data.user) {
+      if (!account) {
         set({ isLoading: false, error: "Registration failed" });
         return { success: false, error: "Registration failed" };
       }
 
-      // Create profile row
       const newProfile: Partial<Profile> = {
-        id: data.user.id,
+        id: account.id,
         full_name: input.fullName.trim(),
-        email: input.email.trim(),
+        email,
         phone: input.mobileNumber.trim(),
         gender: input.gender,
         dob: input.dob ?? null,
@@ -212,18 +203,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         is_guest: false,
       };
 
-      await supabase.from("profiles").upsert(newProfile);
+      const { error: profileError } = await supabase.from("profiles").upsert(newProfile);
+      if (profileError) {
+        set({ isLoading: false, error: profileError.message });
+        return { success: false, error: profileError.message };
+      }
 
       set({
-        user: data.user,
+        user: account,
         profile: newProfile as Profile,
         isGuest: false,
         isLoading: false,
       });
 
       return { success: true };
-    } catch (err: any) {
-      const msg = err.message || "Failed to register";
+    } catch (err) {
+      const msg = getErrorMessage(err, "Failed to register");
       set({ isLoading: false, error: msg });
       return { success: false, error: msg };
     }
@@ -247,7 +242,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         is_guest: true,
       };
 
-      await supabase.from("profiles").upsert(guestProfile);
+      const { error: profileError } = await supabase.from("profiles").upsert(guestProfile);
+      if (profileError) {
+        set({ isLoading: false, error: profileError.message });
+        return { success: false, error: profileError.message };
+      }
 
       set({
         user: data.user,
@@ -257,8 +256,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
 
       return { success: true };
-    } catch (err: any) {
-      const msg = err.message || "Failed to sign in as guest";
+    } catch (err) {
+      const msg = getErrorMessage(err, "Failed to sign in as guest");
       set({ isLoading: false, error: msg });
       return { success: false, error: msg };
     }
