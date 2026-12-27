@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { callBackend } from "@/lib/api/backend";
 
 interface ChatRequest {
   message: string;
@@ -38,14 +39,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    const apiUrl = process.env.DIAPILOT_API_URL ?? "http://127.0.0.1:3002";
-    const response = await fetch(`${apiUrl.replace(/\/$/, "")}/chat`, {
+    const response = await callBackend("/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: message.trim(), language, conversationId }),
-      cache: "no-store",
+      authenticated: true,
     });
 
+    if (response.status === 401) {
+      return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+    }
     if (!response.ok) {
       return NextResponse.json({ error: "Chat service unavailable" }, { status: 502 });
     }
