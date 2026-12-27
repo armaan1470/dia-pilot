@@ -57,7 +57,7 @@ If a screen needs data that has no API yet, agree on the fields first, then buil
 | Help | Static | Contact details are not confirmed (section 8) |
 | Profile | Real data | Invented numbers removed |
 | Admin panel (`/admin`) | Screens built | Mock data, stored in the browser only |
-| Admin / Clinical Reviewer roles | Live in Supabase | The `/admin` login check has not been tested with mock mode off |
+| Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat |
 
 ## 5. Done since 26 December
 
@@ -70,6 +70,12 @@ If a screen needs data that has no API yet, agree on the fields first, then buil
 - Date of birth is saved as picked. It was being stored one day early in Saudi time.
 - The login field now asks for an email only.
 
+**Admin panel**
+
+- Tested the real login with mock mode off.
+- Admin actions now use the signed-in person's role. Before, a real reviewer could not approve or return content.
+- With mock mode off, every admin screen shows a "Demo data" notice, because nothing is saved to a server yet. Don't give real staff access until the APIs are connected.
+
 **UI**
 
 - Removed all invented health data from profile, appointments and health records.
@@ -80,7 +86,6 @@ If a screen needs data that has no API yet, agree on the fields first, then buil
 
 ## 6. Armaan: what is left
 
-- [ ] Test the real `/admin` login with `NEXT_PUBLIC_ADMIN_MOCK=false`.
 - [ ] Test registration, guest mode and chat with real accounts.
 - [ ] Check that a guest who registers gets the `patient` role straight away. The token may keep `guest` until it refreshes.
 - [ ] Show Supabase error messages in Arabic. They still appear in English.
@@ -96,7 +101,7 @@ If email confirmation is ever turned on, registration will also need a "check yo
 
 1. Check the login token and role in the backend, and protect `/chat`, which is open to anyone today. **Roles are ready, so this can start now.**
 2. Build the services, articles, approval and user-role APIs.
-3. Connect the admin panel and the article pages to them, by replacing the mock data inside `src/lib/api/admin.ts`. Please agree with Armaan before changing the types in `src/lib/admin/types.ts`.
+3. Connect the admin panel and the article pages to them, by replacing the mock data inside `src/lib/api/admin.ts`. Please agree with Armaan before changing the types in `src/lib/admin/types.ts`. Once no demo data is left, remove `DemoDataNotice` from `src/components/admin/admin-screen.tsx` and `setSignedInActor` from `src/lib/admin/mock-session.ts` and `admin-guard.tsx`.
 4. Add the chat rating API.
 5. Start Phase 3: intent and risk classification, then the configurable safety-rules engine.
 
