@@ -2,21 +2,48 @@
 
 import * as React from "react";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ArticleDetailView } from "@/components/content/article-detail-view";
-import { mockArticles } from "@/lib/mocks/articles";
+import { EmptyState } from "@/components/feedback/empty-state";
+import { ErrorState } from "@/components/feedback/error-state";
+import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { PageHeader } from "@/components/navigation/page-header";
+import { AppleEmoji } from "@/components/ui/apple-emoji";
+import { useArticleDetail } from "@/hooks/queries/use-articles";
 
-interface ArticleDetailPageProps {
-  params: Promise<{ articleId: string }>;
-}
+export default function ArticleDetailScreen() {
+  const { articleId } = useParams<{ articleId: string }>();
+  const t = useTranslations("articles");
+  const article = useArticleDetail(articleId);
 
-export default function ArticleDetailScreen({
-  params: _paramsPromise,
-}: ArticleDetailPageProps) {
-  const routeParams = useParams();
-  const articleId = (routeParams?.articleId as string) || "carb-counting-guide";
+  if (article.data) return <ArticleDetailView article={article.data} />;
 
-  const article =
-    mockArticles.find((a) => a.id === articleId) || mockArticles[0];
-
-  return <ArticleDetailView article={article} />;
+  return (
+    <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white relative overflow-y-auto no-scrollbar pb-10">
+      <PageHeader
+        title={t("title")}
+        brandTag={t("brand")}
+        showBack
+        fallbackHref="/knowledge"
+        theme="emerald"
+        watermark={<AppleEmoji name="documents" size={80} />}
+      />
+      <div className="px-5 pt-4 space-y-4">
+        {article.isLoading ? (
+          <div role="status" aria-busy="true" className="space-y-4">
+            <LoadingSkeleton type="detailCard" count={3} />
+          </div>
+        ) : article.error?.status === 404 ? (
+          <EmptyState title={t("notFound")} description={t("notFoundHint")} className="py-10" />
+        ) : (
+          <ErrorState
+            title={t("loadError")}
+            message={t("loadErrorHint")}
+            retryLabel={t("retry")}
+            onRetry={() => article.refetch()}
+          />
+        )}
+      </div>
+    </div>
+  );
 }

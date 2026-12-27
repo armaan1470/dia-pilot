@@ -3,15 +3,15 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "@/i18n/routing";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/navigation/page-header";
 import { Badge } from "@/components/ui/badge";
 import { AppleEmoji } from "@/components/ui/apple-emoji";
 import { Clock, CheckCircle2, ArrowRight } from "lucide-react";
-import type { ArticleItem } from "@/lib/mocks/articles";
+import type { ArticleContent } from "@/lib/api/articles";
 
 export interface ArticleDetailViewProps {
-  article: ArticleItem;
+  article: ArticleContent;
   /** Replaces the default back behaviour (used by the admin preview). */
   onBack?: () => void;
   /** Disables navigation from the AI prompt card. */
@@ -22,6 +22,7 @@ export interface ArticleDetailViewProps {
 export function ArticleDetailView({ article, onBack, isPreview = false }: ArticleDetailViewProps) {
   const router = useRouter();
   const locale = useLocale();
+  const t = useTranslations("articles");
   const isRtl = locale === "ar";
 
   const openChat = () => {
@@ -47,16 +48,16 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Badge className="bg-brand-card-light text-brand-teal border border-brand-border text-xs px-2.5 py-0.5 rounded-full">
-              {isRtl ? article.category_ar : article.category_en}
+              {isRtl ? article.categoryAr : article.categoryEn}
             </Badge>
             <div className="flex items-center gap-1 text-xs text-slate-400">
               <Clock className="w-3.5 h-3.5" />
-              <span>{isRtl ? article.readTime_ar : article.readTime_en}</span>
+              <span>{t("readTime", { minutes: article.readTimeMinutes })}</span>
             </div>
           </div>
 
           <h1 className="text-xl sm:text-2xl font-black text-white leading-tight">
-            {isRtl ? article.title_ar : article.title_en}
+            {isRtl ? article.titleAr : article.titleEn}
           </h1>
         </div>
 
@@ -67,13 +68,13 @@ export function ArticleDetailView({ article, onBack, isPreview = false }: Articl
             <span>{isRtl ? "النقاط الرئيسية" : "Key Takeaways"}</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            {isRtl ? article.summary_ar : article.summary_en}
+            {isRtl ? article.summaryAr : article.summaryEn}
           </p>
         </div>
 
         {/* Body Content */}
         <div className="rounded-lg bg-brand-card border border-brand-border p-5 space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
-          <p>{isRtl ? article.content_ar : article.content_en}</p>
+          <p className="whitespace-pre-line">{isRtl ? article.bodyAr : article.bodyEn}</p>
 
           <p>
             {isRtl

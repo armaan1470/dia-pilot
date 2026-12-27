@@ -171,6 +171,16 @@
     "termsOfService": "Terms of Service",
     "logout": "Log Out"
   },
+  "articles": {
+    "brand": "DIAPILOT",
+    "title": "Article Detail",
+    "readTime": "{minutes} min read",
+    "notFound": "Article not found",
+    "notFoundHint": "It may have been removed or updated.",
+    "loadError": "Couldn't load the article",
+    "loadErrorHint": "Check your connection and try again.",
+    "retry": "Try again"
+  },
   "admin": {
     "brandTag": "DIAPILOT ADMIN",
     "title": "Admin panel",
@@ -225,7 +235,8 @@
       "retry": "Try again",
       "updated": "Updated {date}",
       "version": "v{version}",
-      "count": "{count, plural, one {# item} other {# items}}"
+      "count": "{count, plural, one {# item} other {# items}}",
+      "live": "Older version live"
     },
     "editor": {
       "newService": "New service",
@@ -247,7 +258,6 @@
       "reviewedBy": "Reviewed {date}",
       "readOnly": {
         "pending_approval": "In review. Content is locked until a reviewer approves it or returns it.",
-        "approved": "Published. Content can't be edited; retire it to take it down.",
         "retired": "Retired. Kept for the record and hidden from the app.",
         "noPermission": "Your role can review this content but not edit it."
       },
@@ -256,6 +266,10 @@
         "version": "Version",
         "updated": "Updated",
         "published": "Published"
+      },
+      "live": {
+        "published": "Published. You can edit it: patients keep seeing this version until your changes are approved.",
+        "pendingChanges": "The last approved version is still live. These changes are hidden until approved."
       }
     },
     "fields": {
@@ -275,7 +289,8 @@
       "category": "Category",
       "summary": "Summary",
       "body": "Article body",
-      "readTime": "Reading time (minutes)"
+      "readTime": "Reading time (minutes)",
+      "slugLocked": "This can't change after the first publish, so existing links keep working."
     },
     "validation": {
       "required": "Required",
@@ -318,8 +333,7 @@
     "preview": {
       "title": "Preview",
       "close": "Close preview",
-      "hint": "Unsaved changes included",
-      "readTime": "{minutes} min read"
+      "hint": "Unsaved changes included"
     },
     "users": {
       "title": "Users & roles",
@@ -338,7 +352,9 @@
       "saveRole": "Save role",
       "roleUpdated": "Role updated",
       "guestNote": "Guests aren't listed. They have no account to assign a role to.",
-      "empty": "No users match your search."
+      "empty": "No users match your search.",
+      "unavailableTitle": "Not available yet",
+      "unavailableDescription": "Roles are set directly in the database for now."
     },
     "noAccess": {
       "title": "Staff only",
@@ -352,6 +368,13 @@
       "invalid_transition": "This item's status has changed. Refresh and try again.",
       "slug_taken": "Another item already uses this slug.",
       "self_role_change": "You can't change your own role.",
+      "slug_locked": "The slug can't change after an item has been published.",
+      "validation": "Some fields aren't valid. Check their length and format.",
+      "unauthenticated": "Your session has ended. Sign in again.",
+      "invalid_token": "Your session has ended. Sign in again.",
+      "unavailable": "The server can't be reached. Try again shortly.",
+      "auth_unavailable": "The login service can't be reached. Try again shortly.",
+      "auth_not_configured": "Login isn't set up on the server yet.",
       "generic": "Something went wrong. Try again."
     },
     "entry": {
