@@ -10,12 +10,17 @@ import { SuggestionChip } from "@/components/chat/suggestion-chip";
 import { TypingIndicator } from "@/components/chat/typing-indicator";
 import { Send, ChevronRight, Plus } from "lucide-react";
 import { useChatMutation } from "@/hooks/queries/use-chat";
+import { showToast } from "@/components/feedback/app-toaster";
+import { rateChatMessage, type MessageRating } from "@/lib/api/chat";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp?: string;
+  /** The backend's ID of an assistant reply, used to rate it. */
+  serverId?: string;
+  rating?: MessageRating | null;
 }
 
 export default function ChatScreen() {
@@ -81,6 +86,7 @@ export default function ChatScreen() {
         id: String(++nextMessageIdRef.current),
         role: "assistant",
         content: result.reply,
+        serverId: result.messageId,
         timestamp: new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
@@ -90,6 +96,21 @@ export default function ChatScreen() {
     } catch {
       setMessages((prev) => prev.filter((message) => message.id !== userMessage.id));
       setInput(messageText);
+    }
+  };
+
+  const handleRate = async (message: Message, rating: MessageRating | null) => {
+    if (!message.serverId) return;
+    const setRating = (value: MessageRating | null | undefined) =>
+      setMessages((prev) =>
+        prev.map((item) => (item.serverId === message.serverId ? { ...item, rating: value } : item)),
+      );
+    setRating(rating);
+    try {
+      await rateChatMessage(message.serverId, rating);
+    } catch {
+      setRating(message.rating);
+      showToast(t("rate.error"), "error");
     }
   };
 
@@ -190,6 +211,8 @@ export default function ChatScreen() {
                     <ChatBubbleAI
                       message={msg.content}
                       timestamp={msg.timestamp}
+                      rating={msg.rating}
+                      onRate={msg.serverId ? (rating) => handleRate(msg, rating) : undefined}
                     />
                   </div>
                 )}

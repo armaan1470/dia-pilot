@@ -9,9 +9,10 @@ interface ChatRequest {
 
 interface ChatResponse {
   conversationId: string;
+  messageId?: string;
   reply: string;
   language: "ar" | "en";
-  safety: "emergency_escalation" | null;
+  safety: "emergency_escalation" | "safety_rule" | null;
 }
 
 export async function POST(request: Request) {
@@ -59,6 +60,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       conversationId: result.conversationId,
+      messageId: result.messageId,
       reply: result.reply,
       language: result.language,
       safety: result.safety,

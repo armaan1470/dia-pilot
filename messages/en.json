@@ -178,7 +178,12 @@
     "suggestion2": "I'd like to book an appointment.",
     "copy": "Copy",
     "copied": "Copied",
-    "newConversation": "New chat"
+    "newConversation": "New chat",
+    "rate": {
+      "up": "Helpful",
+      "down": "Not helpful",
+      "error": "Couldn't save your rating. Try again."
+    }
   },
   "services": {
     "title": "Services",

@@ -3,18 +3,29 @@
 import * as React from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, ThumbsDown, ThumbsUp } from "lucide-react";
+import type { MessageRating } from "@/lib/api/chat";
 import { cn } from "@/lib/utils";
 
 export interface ChatBubbleAIProps {
   message: string;
   timestamp?: string;
+  rating?: MessageRating | null;
+  /** Shows the rating buttons. Called with null when the person clears their rating. */
+  onRate?: (rating: MessageRating | null) => void;
   className?: string;
 }
+
+const RATINGS = [
+  { value: "up", icon: ThumbsUp, activeClass: "text-emerald-400" },
+  { value: "down", icon: ThumbsDown, activeClass: "text-rose-400" },
+] as const;
 
 export const ChatBubbleAI: React.FC<ChatBubbleAIProps> = ({
   message,
   timestamp,
+  rating = null,
+  onRate,
   className,
 }) => {
   const t = useTranslations("chat");
@@ -56,7 +67,7 @@ export const ChatBubbleAI: React.FC<ChatBubbleAIProps> = ({
       </div>
 
       <div className="flex flex-col items-start flex-1 min-w-0">
-        <div className="bg-brand-card border border-brand-border text-slate-100 rounded-lg rounded-tl-[4px] rtl:rounded-tl-[20px] rtl:rounded-tr-[4px] px-4 py-3 shadow-md text-sm sm:text-base leading-relaxed break-words">
+        <div className="bg-brand-card border border-brand-border text-slate-100 rounded-lg rounded-tl-[4px] rtl:rounded-tl-[20px] rtl:rounded-tr-[4px] px-4 py-3 shadow-md text-sm sm:text-base leading-relaxed break-words whitespace-pre-line">
           {message}
         </div>
         <div className="flex items-center gap-2 mt-1 px-1">
@@ -83,6 +94,26 @@ export const ChatBubbleAI: React.FC<ChatBubbleAIProps> = ({
               </>
             )}
           </button>
+          {onRate &&
+            RATINGS.map(({ value, icon: Icon, activeClass }) => {
+              const isActive = rating === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-label={t(`rate.${value}`)}
+                  title={t(`rate.${value}`)}
+                  onClick={() => onRate(isActive ? null : value)}
+                  className={cn(
+                    "-my-1.5 p-1.5 transition-colors cursor-pointer active:scale-95",
+                    isActive ? activeClass : "text-slate-500 hover:text-slate-300"
+                  )}
+                >
+                  <Icon className={cn("w-3.5 h-3.5", isActive && "fill-current")} />
+                </button>
+              );
+            })}
         </div>
       </div>
     </div>
