@@ -2,17 +2,25 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { ArticleCard } from "@/components/cards/article-card";
+import { ErrorState } from "@/components/feedback/error-state";
+import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
 import { PageHeader } from "@/components/navigation/page-header";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { AppleEmoji } from "@/components/ui/apple-emoji";
+import { useArticles } from "@/hooks/queries/use-articles";
 import { mockDocumentSections } from "@/lib/mocks/documents";
-import { ArrowRight } from "lucide-react";
 
 export default function MyDocumentsScreen() {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const t = useTranslations("documents");
   const tCommon = useTranslations("common");
+  const tArticle = useTranslations("article");
+  const articles = useArticles();
+  // No published articles yet: leave the section out instead of showing an empty one.
+  const showArticles = !articles.data || articles.data.length > 0;
 
   return (
     <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white relative overflow-y-auto no-scrollbar select-none pb-[max(2.5rem,env(safe-area-inset-bottom,0px))]">
@@ -29,7 +37,35 @@ export default function MyDocumentsScreen() {
 
       {/* Main Content Area */}
       <div className="px-5 space-y-6 pt-4">
-        {mockDocumentSections.length === 0 && (
+        {showArticles && (
+          <section className="space-y-2.5">
+            <h3 className="text-xs font-bold tracking-[2px] text-slate-400 uppercase px-1">
+              {t("sections.articles")}
+            </h3>
+            {articles.isLoading ? (
+              <LoadingSkeleton type="list" count={2} />
+            ) : articles.isError ? (
+              <ErrorState
+                title={t("articlesError")}
+                message={tArticle("loadErrorHint")}
+                retryLabel={tCommon("retry")}
+                onRetry={() => articles.refetch()}
+              />
+            ) : (
+              articles.data?.map((article) => (
+                <Link key={article.slug} href={`/knowledge/${article.slug}`} className="block rounded-lg">
+                  <ArticleCard
+                    title={isRtl ? article.titleAr : article.titleEn}
+                    category={isRtl ? article.categoryAr : article.categoryEn}
+                    summary={isRtl ? article.summaryAr : article.summaryEn}
+                    readTime={tArticle("readTime", { minutes: article.readTimeMinutes })}
+                  />
+                </Link>
+              ))
+            )}
+          </section>
+        )}
+        {mockDocumentSections.length === 0 && !showArticles && (
           <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
         )}
         {mockDocumentSections.map((section) => (
@@ -42,7 +78,7 @@ export default function MyDocumentsScreen() {
               {section.items.map((item) => (
                 <div
                   key={item.id}
-                  className="w-full rounded-lg bg-brand-card hover:bg-brand-card-light border border-brand-border hover:border-brand-teal/40 p-3.5 flex items-center justify-between gap-3 shadow-sm transition-all active:scale-[0.99] cursor-pointer group"
+                  className="w-full rounded-lg bg-brand-card border border-brand-border p-3.5 flex items-center gap-3 shadow-sm"
                 >
                   {/* Left: Emoji Container & Title */}
                   <div className="flex items-center gap-3 min-w-0">
@@ -57,11 +93,6 @@ export default function MyDocumentsScreen() {
                         {isRtl ? item.size_ar : item.size_en}
                       </span>
                     </div>
-                  </div>
-
-                  {/* Right: Circular Arrow Pill */}
-                  <div className="w-7 h-7 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center flex-shrink-0 transition-colors group-hover:bg-emerald-500/25">
-                    <ArrowRight className="w-3.5 h-3.5 text-emerald-400 rtl:rotate-180" />
                   </div>
                 </div>
               ))}

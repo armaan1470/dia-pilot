@@ -1,4 +1,4 @@
-import { isAdminMockEnabled, type StaffRole } from "@/lib/auth/roles";
+import type { StaffRole } from "@/lib/auth/roles";
 import type { ContentStatus, WorkflowAction } from "./types";
 
 /** What the workflow needs to know about an item. */
@@ -94,7 +94,6 @@ export function publishedVersion(version: string, previouslyPublished: boolean):
   return `${major}.${Number(minor) + 1}`;
 }
 
-/** The backend has no user endpoints yet, so the Users screen works in demo mode only. */
 export function canManageUsers(role: StaffRole | null): boolean {
-  return Boolean(role && PERMISSIONS[role].manageRoles && isAdminMockEnabled());
+  return Boolean(role && PERMISSIONS[role].manageRoles);
 }

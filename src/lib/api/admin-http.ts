@@ -44,9 +44,6 @@ const services = contentApi<AdminService, object>("services");
 const articles = contentApi<AdminArticle, object>("articles");
 const safetyRules = contentApi<SafetyRule, object>("safety-rules");
 
-// The backend has no user endpoints yet; the UI hides the screen (canManageUsers).
-const userManagementMissing = () => Promise.reject(new ApiError("unavailable", 501));
-
 /** Admin API backed by the DiaPilot backend, through /api/admin. */
 export const httpAdminApi: AdminApi = {
   fetchContentCounts: () => request("counts"),
@@ -69,6 +66,6 @@ export const httpAdminApi: AdminApi = {
     request("safety-rules/test", "POST", { message, includeDrafts }),
   fetchAnalytics: (days) => request(`analytics?days=${days}`),
   fetchHighRiskCases: (days) => request(`analytics/high-risk?days=${days}`),
-  fetchAdminUsers: userManagementMissing,
-  setAdminUserRole: userManagementMissing,
+  fetchAdminUsers: (search) => request(`users${toQuery({ search })}`),
+  setAdminUserRole: (userId, role) => request(`users/${userId}/role`, "PUT", { role }),
 };

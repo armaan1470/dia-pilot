@@ -65,9 +65,13 @@ export const ADMIN_ERROR_CODES = [
   "unavailable",
   "auth_unavailable",
   "auth_not_configured",
+  "users_not_configured",
 ] as const;
 
 export type AdminErrorCode = (typeof ADMIN_ERROR_CODES)[number];
+
+/** The backend lists at most this many users; the rest are found by searching. */
+export const MAX_LISTED_USERS = 100;
 
 export type SignInMethod = "email" | "nafath" | "anonymous";
 

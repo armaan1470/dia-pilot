@@ -15,6 +15,7 @@ export interface DocumentSection {
   items: DocumentItem[];
 }
 
+/** Samples from the design. There are no files behind them, so they can't be opened. */
 export const mockDocumentSections: DocumentSection[] = [
   {
     id: "forms",
