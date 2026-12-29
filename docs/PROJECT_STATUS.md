@@ -1,6 +1,6 @@
 # DiaPilot: Project Status and Work Split
 
-> Updated: 27 December 2026 · Branch: `feat/admin-api-frontend`
+> Updated: 29 December 2026 · Branch: `feat/safety-frontend`
 > For Armaan, who is finishing Phase 2, and Ahmad (backend and APIs).
 >
 > **Armaan: start with section 3.** It lists everything left in Phase 2. Section 5 lists what is already done, so you don't need to redo it.
@@ -12,7 +12,7 @@
 - **Login works again.** The Supabase project was paused and has been restored.
 - **Roles are live.** Every login token now contains `app_role`, and the new backend checks it.
 - **NAFATH login is postponed** by the client. We keep the current email + password login.
-- **Phase 3** (AI safety rules, analytics, CI/CD, monitoring) has not started.
+- **Phase 3** has started. Safety rules, analytics and chat ratings are built and tested locally, but not deployed. The rules' wording is a draft that no doctor has approved. CI/CD and monitoring are left. See section 7.
 
 ## 2. Who does what
 
@@ -23,13 +23,13 @@
 | Finishing Phase 2: users API, real login test, release (section 3) | **Armaan** |
 | NestJS backend (`diapilot-ai-service` repo): login checks, content and chat APIs | **Ahmad** (built) |
 | Next.js API routes (`src/app/api/*`) and API clients (`src/lib/api/*`) | **Ahmad** (built) |
-| Phase 3 safety engine and analytics APIs | **Ahmad** |
+| Phase 3: safety engine, analytics, chat ratings (APIs and admin screens) | **Ahmad** |
 
 If a screen needs data that has no API yet, agree on the fields first, then build it against mock data in `src/lib/mocks/`.
 
 ## 3. Armaan: what is left to finish Phase 2
 
-The code is on two branches:
+The Phase 2 code is on two branches. **Stay on these for Phase 2**; the Phase 3 branches in section 7 are built on top of them.
 
 | Repo | Branch |
 |---|---|
@@ -85,7 +85,7 @@ Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `m
 | Splash, language, onboarding | Built | |
 | Login | Working | Checked with a real account in both languages. "Forgot password" is postponed |
 | Registration, guest mode | Built | Registration was checked with simulated Supabase replies; both still need a real run in the app |
-| AI chat | Built, uses the real backend | Sends the login token. Has copy and "New chat". No rating. Messages are lost on refresh |
+| AI chat | Built, uses the real backend | Sends the login token. Has copy and "New chat". 👍 / 👎 are on the Phase 3 branch. Messages are lost on refresh |
 | Services list and detail | Built, uses the real backend | Loading, error with retry, no results and not found are all handled |
 | Documents (`/knowledge`, `/documents`) | Static | Sample files. Items do nothing when tapped |
 | Article detail (`/knowledge/[articleId]`) | Reads the articles API | Shows "not found" until articles are published. No screen links to it yet (3.3) |
@@ -94,6 +94,8 @@ Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `m
 | Help | Static | Contact details are not confirmed (section 8) |
 | Profile | Real data | Invented numbers removed |
 | Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles and approval use the API. Users is demo only (3.2) |
+| Safety rules (`/admin/safety`) | Built on the Phase 3 branch, not deployed | Create, edit, review, and try a message. Opened from the admin overview |
+| Analytics (`/admin/analytics`) | Built on the Phase 3 branch, not deployed | Usage, risk levels, topics, ratings, and recent high-risk messages without names or text |
 | Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat |
 
 ## 5. Done since 26 December
@@ -150,11 +152,26 @@ If email confirmation is ever turned on, registration will also need a "check yo
 
 These are not needed to finish the admin panel.
 
-- [ ] **Chat rating API**, so 👍 / 👎 can be added.
 - [ ] **Chat history**, if conversations should survive a refresh. Agree on the fields with Armaan.
 - [ ] **Service details.** Location, working hours, contact and booking are empty for all 10 services. The text must come from the client; it can then be added in the admin panel.
 - [ ] **Appointments and health records.** Tell Armaan if an API is planned.
-- [ ] **Phase 3:** intent and risk classification, then the configurable safety-rules engine.
+- [ ] **Phase 3:** CI/CD (Dev, Staging, Production), then uptime and error monitoring.
+
+### Phase 3 so far
+
+| Repo | Branch | Built on |
+|---|---|---|
+| `dia-pilot` (frontend) | `feat/safety-frontend` | `feat/admin-api-frontend` |
+| `diapilot-ai-service` (backend) | `feat/safety-engine` | `feat/admin-api` |
+
+- [x] Every chat message gets a topic and a risk level: low, medium, high or emergency.
+- [x] Safety rules either replace the AI's answer or add text after it. Known emergency phrases are answered without waiting for the AI.
+- [x] Rules use the same review steps as articles: an admin writes, a Clinical Reviewer approves.
+- [x] Built-in draft rules protect the chat until a rule with the same slug is published.
+- [x] Chat ratings and the analytics screen.
+- [ ] **A doctor must approve the rules' wording and the test messages** before real patients use this.
+
+**Release these two branches together, backend first.** The frontend needs the new endpoints, and the backend needs its new migration (`npm run migration:run`). `npm run safety:seed` adds the draft rules to the admin panel. This was tested with a stand-in login server, not real accounts.
 
 **How content approval works:** Draft → In review → Published → Retired (`draft`, `pending_approval`, `approved`, `retired` in the code). A reviewer can also return it to draft with a note. For now, admins can't approve and reviewers can't edit; the client has not confirmed this rule.
 
@@ -165,6 +182,7 @@ These are not needed to finish the admin panel.
 - Who approves content, and who the first real Admin and Clinical Reviewer are.
 - Whether admins may approve content and reviewers may edit it.
 - Approved text for services, articles and consent.
+- A doctor to approve the safety rules, and the emergency number to show (the app currently says 997).
 - Help screen details: phone number, support email, clinic hours, and whether there really is a "licensed nursing support team".
 
 ## 9. Running the project
