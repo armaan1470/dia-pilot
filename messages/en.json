@@ -299,10 +299,12 @@
     "emptyTitle": "No documents yet",
     "emptyDescription": "Your documents will appear here once they are available.",
     "sections": {
+      "articles": "ARTICLES",
       "forms": "FORMS",
       "nutrition": "NUTRITION PLANS",
       "educational": "EDUCATIONAL MATERIALS"
-    }
+    },
+    "articlesError": "Couldn't load the articles"
   },
   "article": {
     "title": "Article Detail",
@@ -599,8 +601,7 @@
       "roleUpdated": "Role updated",
       "guestNote": "Guests aren't listed. They have no account to assign a role to.",
       "empty": "No users match your search.",
-      "unavailableTitle": "Not available yet",
-      "unavailableDescription": "Roles are set directly in the database for now."
+      "limitNote": "The newest {count} users are shown. Search to find others."
     },
     "noAccess": {
       "title": "Staff only",
@@ -621,6 +622,7 @@
       "unavailable": "The server can't be reached. Try again shortly.",
       "auth_unavailable": "The login service can't be reached. Try again shortly.",
       "auth_not_configured": "Login isn't set up on the server yet.",
+      "users_not_configured": "User management isn't set up on the server yet.",
       "generic": "Something went wrong. Try again."
     },
     "entry": {

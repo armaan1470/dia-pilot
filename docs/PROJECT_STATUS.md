@@ -20,7 +20,8 @@
 |---|---|
 | All screens and components, Arabic/English text, RTL | **Armaan** |
 | Supabase: project, tables, security rules, login, registration, guest mode, roles | **Armaan** |
-| Finishing Phase 2: users API, real login test, release (section 3) | **Armaan** |
+| Users API and article list | **Ahmad** (built) |
+| Finishing Phase 2: real login test, release (section 3) | **Armaan** |
 | NestJS backend (`diapilot-ai-service` repo): login checks, content and chat APIs | **Ahmad** (built) |
 | Next.js API routes (`src/app/api/*`) and API clients (`src/lib/api/*`) | **Ahmad** (built) |
 | Phase 3 safety engine and analytics APIs | **Ahmad** |
@@ -52,27 +53,25 @@ So far the connected version was only tested with a stand-in login server.
 - [ ] **Patient and guest:** chat works, `/admin` is blocked, and only approved content is visible.
 - [ ] **Signed out:** chat and admin are refused.
 
-### 3.2 Build the user list and role changes
+### 3.2 User list and role changes: built, needs the live key
 
-The Users screen is finished but works in demo mode only, because the backend has no user endpoints.
+Ahmad built the backend (`GET /admin/users`, `PUT /admin/users/:id/role`) and connected the Users screen. It was only tested against a stand-in for Supabase. To use it with the live project:
 
-- [ ] **Backend:** add an endpoint to list and search users, and one to change a user's role. Follow the controllers in `src/admin/` and allow the `admin` role only.
-- [ ] Both need the Supabase **service role** key, because `user_roles` can't be read or written by normal users. Keep it in the backend environment only. Never put it in the frontend or in git.
-- [ ] Set `granted_by` when a role changes, and don't let admins change their own role.
-- [ ] **Frontend:** replace the two `userManagementMissing` entries in `src/lib/api/admin-http.ts`. The expected data is `AdminUser` in `src/lib/admin/types.ts`; demo versions are in `src/lib/mocks/admin-api.ts`.
-- [ ] Remove the `isAdminMockEnabled()` check from `canManageUsers` in `src/lib/admin/workflow.ts` so the screen appears.
+- [ ] Run `supabase/migrations/20261229000000_user_roles_service_access.sql` in the Supabase SQL Editor.
+- [ ] Set `SUPABASE_SERVICE_ROLE_KEY` in the **backend** environment only. It bypasses all row security, so never put it in the frontend or in git.
+- [ ] Sign in as an admin, open Users, and change a test account's role and back. Check that `granted_by` is filled in.
 
-A role change reaches the user's token at the next refresh, up to 1 hour later, or after signing out and in.
+Admins can't change their own role. A role change reaches the user's token at the next refresh, up to 1 hour later, or after signing out and in.
 
-### 3.3 Show published articles to patients
+### 3.3 Published articles for patients: done
 
-- [ ] Nothing links to the article page yet. List articles on the Documents screen with `useArticles()` from `src/hooks/queries/use-articles.ts`, and link each to `/knowledge/<slug>`. Otherwise, remove the tap styling from the sample items.
+The Documents screen lists published articles and opens them. The sample documents below them no longer look tappable, because there are no files behind them.
 
 ### 3.4 Release
 
 Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `main` early: if Render deploys it automatically, chat stops working on the live app.
 
-1. Set `SUPABASE_URL` on Render.
+1. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on Render.
 2. Check Render's start command. The build creates `dist/src/main.js`; `npm run start:prod` now points to it.
 3. Run the database migration on the live database.
 4. Release the backend and frontend together, with `NEXT_PUBLIC_ADMIN_MOCK` off.
@@ -87,13 +86,13 @@ Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `m
 | Registration, guest mode | Built | Registration was checked with simulated Supabase replies; both still need a real run in the app |
 | AI chat | Built, uses the real backend | Sends the login token. Has copy and "New chat". No rating. Messages are lost on refresh |
 | Services list and detail | Built, uses the real backend | Loading, error with retry, no results and not found are all handled |
-| Documents (`/knowledge`, `/documents`) | Static | Sample files. Items do nothing when tapped |
-| Article detail (`/knowledge/[articleId]`) | Reads the articles API | Shows "not found" until articles are published. No screen links to it yet (3.3) |
+| Documents (`/knowledge`, `/documents`) | Articles are real, files are samples | Lists published articles. The sample files can't be opened |
+| Article detail (`/knowledge/[articleId]`) | Reads the articles API | Opened from the Documents screen |
 | Appointments, health records | Empty states | Invented data removed; waiting for real data |
 | Notifications, privacy | Static | Switches are not saved. "Request deletion" does nothing |
 | Help | Static | Contact details are not confirmed (section 8) |
 | Profile | Real data | Invented numbers removed |
-| Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles and approval use the API. Users is demo only (3.2) |
+| Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles, approval and users use the API. Users needs the service role key (3.2) |
 | Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat |
 
 ## 5. Done since 26 December

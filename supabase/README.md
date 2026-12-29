@@ -2,7 +2,7 @@
 
 SQL for the Supabase project (auth users, `profiles`, roles). Files in `migrations/` run in filename order.
 
-> Live project (27 December 2026): both migrations are applied and the access token hook is on. The steps below are for setting up a new project.
+> Live project (27 December 2026): the first two migrations are applied and the access token hook is on. `20261229000000_user_roles_service_access.sql` still has to be run. The steps below are for setting up a new project.
 
 ## Applying a migration
 

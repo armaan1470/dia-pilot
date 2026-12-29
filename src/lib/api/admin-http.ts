@@ -42,9 +42,6 @@ function contentApi<Item, Input extends object>(collection: "services" | "articl
 const services = contentApi<AdminService, object>("services");
 const articles = contentApi<AdminArticle, object>("articles");
 
-// The backend has no user endpoints yet; the UI hides the screen (canManageUsers).
-const userManagementMissing = () => Promise.reject(new ApiError("unavailable", 501));
-
 /** Admin API backed by the DiaPilot backend, through /api/admin. */
 export const httpAdminApi: AdminApi = {
   fetchContentCounts: () => request("counts"),
@@ -58,6 +55,6 @@ export const httpAdminApi: AdminApi = {
   createAdminArticle: articles.create,
   updateAdminArticle: articles.update,
   transitionAdminArticle: articles.transition,
-  fetchAdminUsers: userManagementMissing,
-  setAdminUserRole: userManagementMissing,
+  fetchAdminUsers: (search) => request(`users${toQuery({ search })}`),
+  setAdminUserRole: (userId, role) => request(`users/${userId}/role`, "PUT", { role }),
 };

@@ -14,14 +14,13 @@ import { UserRoleDialog } from "@/components/admin/user-role-dialog";
 import { useAdminUsers, useSetUserRole } from "@/hooks/queries/use-admin";
 import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
-import { canManageUsers, PERMISSIONS } from "@/lib/admin/workflow";
-import type { AdminUser } from "@/lib/admin/types";
+import { canManageUsers } from "@/lib/admin/workflow";
+import { MAX_LISTED_USERS, type AdminUser } from "@/lib/admin/types";
 import type { AppRole } from "@/lib/auth/roles";
 
 export default function AdminUsersScreen() {
   const t = useTranslations("admin");
   const session = useAdminSession();
-  const isAdmin = Boolean(session.role && PERMISSIONS[session.role].manageRoles);
   const canManage = canManageUsers(session.role);
   const errorMessage = useAdminErrorMessage();
   const [search, setSearch] = React.useState("");
@@ -34,10 +33,8 @@ export default function AdminUsersScreen() {
     return (
       <AdminScreen header={{ title: t("users.title") }}>
         <EmptyState
-          title={t(isAdmin ? "users.unavailableTitle" : "noAccess.adminOnlyTitle")}
-          description={t(
-            isAdmin ? "users.unavailableDescription" : "noAccess.adminOnlyDescription",
-          )}
+          title={t("noAccess.adminOnlyTitle")}
+          description={t("noAccess.adminOnlyDescription")}
           showMascot={false}
           className="py-10"
         />
@@ -106,10 +103,12 @@ export default function AdminUsersScreen() {
                     )}
                     <div className="flex items-center gap-2 flex-wrap">
                       <RoleBadge role={user.role} />
-                      <span className="text-[11px] text-slate-500">
-                        {t("users.signIn")}:{" "}
-                        {user.signInMethods.map((method) => t(`users.methods.${method}`)).join(" · ")}
-                      </span>
+                      {user.signInMethods.length > 0 && (
+                        <span className="text-[11px] text-slate-500">
+                          {t("users.signIn")}:{" "}
+                          {user.signInMethods.map((method) => t(`users.methods.${method}`)).join(" · ")}
+                        </span>
+                      )}
                     </div>
                     <p className="text-[10px] text-slate-500 font-mono truncate" dir="ltr">
                       {t("users.userId")}: {user.id}
@@ -125,6 +124,12 @@ export default function AdminUsersScreen() {
         </ul>
       ) : (
         <EmptyState title={t("users.empty")} description={t("list.emptyHint")} showMascot={false} className="py-10" />
+      )}
+
+      {users.data && users.data.length >= MAX_LISTED_USERS && (
+        <p className="text-xs text-slate-400 text-center">
+          {t("users.limitNote", { count: MAX_LISTED_USERS })}
+        </p>
       )}
 
       <div className="rounded-lg border border-brand-border bg-brand-card p-3 flex items-start gap-2.5">
