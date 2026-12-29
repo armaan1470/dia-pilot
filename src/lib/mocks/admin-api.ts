@@ -13,6 +13,11 @@ import {
   publishedVersion,
 } from "@/lib/admin/workflow";
 import {
+  RISK_LEVELS,
+  type SafetyRule,
+  type SafetyTestResult,
+} from "@/lib/admin/safety";
+import {
   CONTENT_STATUSES,
   type AdminArticle,
   type AdminErrorCode,
@@ -27,14 +32,16 @@ import {
 } from "@/lib/admin/types";
 import type { AppRole } from "@/lib/auth/roles";
 import { seedArticles, seedServices, seedUsers } from "@/lib/mocks/admin";
+import { mockAnalytics, mockHighRiskCases, seedSafetyRules } from "@/lib/mocks/admin-safety";
 
 interface MockDb {
   services: AdminService[];
   articles: AdminArticle[];
+  safetyRules: SafetyRule[];
   users: AdminUser[];
 }
 
-const STORAGE_KEY = "diapilot.admin-mock-db.v2";
+const STORAGE_KEY = "diapilot.admin-mock-db.v3";
 const MOCK_LATENCY_MS = 250;
 
 let db: MockDb | null = null;
@@ -47,6 +54,7 @@ function createSeedDb(): MockDb {
   return structuredClone({
     services: seedServices.map(withLive),
     articles: seedArticles.map(withLive),
+    safetyRules: seedSafetyRules.map(withLive),
     users: seedUsers,
   });
 }
@@ -86,8 +94,8 @@ async function respond<T>(work: () => T): Promise<T> {
   return structuredClone(work());
 }
 
-type ContentRecord = AdminService | AdminArticle;
-type CollectionKey = "services" | "articles";
+type ContentRecord = AdminService | AdminArticle | SafetyRule;
+type CollectionKey = "services" | "articles" | "safetyRules";
 
 function matches(record: ContentRecord, search: string): boolean {
   const haystack =
@@ -202,6 +210,7 @@ function fetchContentCounts(): Promise<ContentCounts> {
   return respond(() => ({
     services: countByStatus(getDb().services),
     articles: countByStatus(getDb().articles),
+    safetyRules: countByStatus(getDb().safetyRules),
   }));
 }
 
@@ -257,6 +266,22 @@ function transitionAdminArticle(
   return respond(() => transitionRecord<AdminArticle>("articles", id, action, note));
 }
 
+// Safety rules
+
+/** Checks phrases only: demo mode has no AI model, and the backend also ignores spelling variants. */
+function testMessage(message: string, includeDrafts: boolean): SafetyTestResult {
+  const text = message.toLowerCase();
+  const rule = getDb()
+    .safetyRules.filter((item) => (includeDrafts ? item.approvalStatus !== "retired" : item.isLive))
+    .filter((item) =>
+      [...item.phrasesAr, ...item.phrasesEn].some((phrase) => text.includes(phrase.toLowerCase())),
+    )
+    .sort((a, b) => RISK_LEVELS.indexOf(b.riskLevel) - RISK_LEVELS.indexOf(a.riskLevel))[0];
+  return rule
+    ? { intent: rule.intents[0] ?? null, riskLevel: rule.riskLevel, rule, classifiedBy: "phrase" }
+    : { intent: null, riskLevel: null, rule: null, classifiedBy: "unavailable" };
+}
+
 // Users & roles — keyed on user ID only (plan D0).
 
 function fetchAdminUsers(search = ""): Promise<AdminUser[]> {
@@ -297,6 +322,18 @@ export const mockAdminApi: AdminApi = {
   createAdminArticle,
   updateAdminArticle,
   transitionAdminArticle,
+  fetchSafetyRules: (filters = {}) =>
+    respond(() => listCollection<SafetyRule>("safetyRules", filters)),
+  fetchSafetyRule: (id) => respond(() => findRecord<SafetyRule>("safetyRules", id)),
+  createSafetyRule: (input) =>
+    respond(() => createRecord<SafetyRule>("safetyRules", input, "rule")),
+  updateSafetyRule: (id, input) =>
+    respond(() => updateRecord<SafetyRule>("safetyRules", id, input)),
+  transitionSafetyRule: (id, action, note) =>
+    respond(() => transitionRecord<SafetyRule>("safetyRules", id, action, note)),
+  testSafetyMessage: (message, includeDrafts) => respond(() => testMessage(message, includeDrafts)),
+  fetchAnalytics: (days) => respond(() => mockAnalytics(days)),
+  fetchHighRiskCases: () => respond(mockHighRiskCases),
   fetchAdminUsers,
   setAdminUserRole,
 };

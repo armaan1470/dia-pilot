@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { LogOut } from "lucide-react";
-import { useRouter } from "@/i18n/routing";
+import { BarChart3, ChevronRight, LogOut } from "lucide-react";
+import { Link, useRouter } from "@/i18n/routing";
 import { IconButton } from "@/components/buttons/icon-button";
 import { SectionHeader } from "@/components/navigation/section-header";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -12,7 +12,12 @@ import { AdminScreen } from "@/components/admin/admin-screen";
 import { ContentListItem } from "@/components/admin/content-list-item";
 import { MockSessionCard } from "@/components/admin/mock-session-card";
 import { StatusCountGrid } from "@/components/admin/status-count-grid";
-import { useAdminArticles, useAdminServices, useContentCounts } from "@/hooks/queries/use-admin";
+import {
+  useAdminArticles,
+  useAdminServices,
+  useContentCounts,
+  useSafetyRules,
+} from "@/hooks/queries/use-admin";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
 
 const PENDING = { status: "pending_approval" } as const;
@@ -25,15 +30,19 @@ export default function AdminOverviewScreen() {
   const counts = useContentCounts();
   const pendingServices = useAdminServices(PENDING);
   const pendingArticles = useAdminArticles(PENDING);
+  const pendingRules = useSafetyRules(PENDING);
 
-  const hasError = counts.isError || pendingServices.isError || pendingArticles.isError;
+  const hasError =
+    counts.isError || pendingServices.isError || pendingArticles.isError || pendingRules.isError;
   const retryAll = () => {
     counts.refetch();
     pendingServices.refetch();
     pendingArticles.refetch();
+    pendingRules.refetch();
   };
 
-  const isPendingLoading = pendingServices.isLoading || pendingArticles.isLoading;
+  const isPendingLoading =
+    pendingServices.isLoading || pendingArticles.isLoading || pendingRules.isLoading;
   const pendingItems = [
     ...(pendingServices.data ?? []).map((service) => ({
       id: service.id,
@@ -56,6 +65,17 @@ export default function AdminOverviewScreen() {
       updatedAt: article.updatedAt,
       isLive: article.isLive,
       typeLabel: t("types.article"),
+    })),
+    ...(pendingRules.data ?? []).map((rule) => ({
+      id: rule.id,
+      href: `/admin/safety/${rule.id}`,
+      title: isRtl ? rule.nameAr : rule.nameEn,
+      altTitle: isRtl ? rule.nameEn : rule.nameAr,
+      status: rule.approvalStatus,
+      version: rule.version,
+      updatedAt: rule.updatedAt,
+      isLive: rule.isLive,
+      typeLabel: t("types.safetyRule"),
     })),
   ].sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
 
@@ -83,6 +103,19 @@ export default function AdminOverviewScreen() {
         <ErrorState title={t("list.loadError")} retryLabel={t("list.retry")} onRetry={retryAll} />
       ) : (
         <>
+      <Link
+        href="/admin/analytics"
+        className="w-full rounded-lg bg-brand-card hover:bg-brand-card-light border border-brand-border hover:border-brand-teal/40 p-3.5 flex items-center gap-3 active:scale-[0.99] transition-all"
+      >
+        <span className="w-9 h-9 rounded-lg bg-brand-teal/15 flex items-center justify-center flex-shrink-0">
+          <BarChart3 className="w-4.5 h-4.5 text-brand-teal" />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-bold text-white">{t("analytics.title")}</span>
+          <span className="block text-xs text-slate-400">{t("analytics.entry")}</span>
+        </span>
+        <ChevronRight className="w-4 h-4 text-slate-500 rtl:rotate-180 flex-shrink-0" />
+      </Link>
 
       <section>
         <SectionHeader
@@ -100,6 +133,15 @@ export default function AdminOverviewScreen() {
           onAction={() => router.push("/admin/articles")}
         />
         <StatusCountGrid counts={counts.data?.articles} href="/admin/articles" />
+      </section>
+
+      <section>
+        <SectionHeader
+          title={t("overview.safetyRules")}
+          actionLabel={t("overview.viewAll")}
+          onAction={() => router.push("/admin/safety")}
+        />
+        <StatusCountGrid counts={counts.data?.safetyRules} href="/admin/safety" />
       </section>
 
       <section>

@@ -83,4 +83,5 @@ export interface AdminUser {
 export interface ContentCounts {
   services: Record<ContentStatus, number>;
   articles: Record<ContentStatus, number>;
+  safetyRules: Record<ContentStatus, number>;
 }

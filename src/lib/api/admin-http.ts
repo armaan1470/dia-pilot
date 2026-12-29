@@ -1,5 +1,6 @@
 import { ApiError } from "@/lib/api/services";
 import type { AdminApi } from "@/lib/api/admin";
+import type { SafetyRule } from "@/lib/admin/safety";
 import type { AdminArticle, AdminService, ContentFilters } from "@/lib/admin/types";
 
 /** Backend errors carry a code as `message`; field validation errors carry a list instead. */
@@ -28,7 +29,7 @@ function toQuery({ search, status }: ContentFilters): string {
   return query && `?${query}`;
 }
 
-function contentApi<Item, Input extends object>(collection: "services" | "articles") {
+function contentApi<Item, Input extends object>(collection: "services" | "articles" | "safety-rules") {
   return {
     list: (filters: ContentFilters = {}) => request<Item[]>(collection + toQuery(filters)),
     get: (id: string) => request<Item>(`${collection}/${id}`),
@@ -41,6 +42,7 @@ function contentApi<Item, Input extends object>(collection: "services" | "articl
 
 const services = contentApi<AdminService, object>("services");
 const articles = contentApi<AdminArticle, object>("articles");
+const safetyRules = contentApi<SafetyRule, object>("safety-rules");
 
 // The backend has no user endpoints yet; the UI hides the screen (canManageUsers).
 const userManagementMissing = () => Promise.reject(new ApiError("unavailable", 501));
@@ -58,6 +60,15 @@ export const httpAdminApi: AdminApi = {
   createAdminArticle: articles.create,
   updateAdminArticle: articles.update,
   transitionAdminArticle: articles.transition,
+  fetchSafetyRules: safetyRules.list,
+  fetchSafetyRule: safetyRules.get,
+  createSafetyRule: safetyRules.create,
+  updateSafetyRule: safetyRules.update,
+  transitionSafetyRule: safetyRules.transition,
+  testSafetyMessage: (message, includeDrafts) =>
+    request("safety-rules/test", "POST", { message, includeDrafts }),
+  fetchAnalytics: (days) => request(`analytics?days=${days}`),
+  fetchHighRiskCases: (days) => request(`analytics/high-risk?days=${days}`),
   fetchAdminUsers: userManagementMissing,
   setAdminUserRole: userManagementMissing,
 };

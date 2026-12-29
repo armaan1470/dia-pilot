@@ -456,7 +456,8 @@
     },
     "types": {
       "service": "Service",
-      "article": "Article"
+      "article": "Article",
+      "safetyRule": "Safety rule"
     },
     "signedInAs": "{name} · {role}",
     "exit": "Back to app",
@@ -473,7 +474,8 @@
       "waitingReview": "Waiting for review",
       "waitingReviewEmpty": "Nothing is waiting for review.",
       "returned": "Returned with notes",
-      "viewAll": "View all"
+      "viewAll": "View all",
+      "safetyRules": "Safety rules"
     },
     "list": {
       "searchServices": "Search services",
@@ -487,7 +489,9 @@
       "updated": "Updated {date}",
       "version": "v{version}",
       "count": "{count, plural, one {# item} other {# items}}",
-      "live": "Older version live"
+      "live": "Older version live",
+      "searchSafetyRules": "Search safety rules",
+      "newSafetyRule": "New safety rule"
     },
     "editor": {
       "newService": "New service",
@@ -521,7 +525,9 @@
       "live": {
         "published": "Published. You can edit it: patients keep seeing this version until your changes are approved.",
         "pendingChanges": "The last approved version is still live. These changes are hidden until approved."
-      }
+      },
+      "newSafetyRule": "New safety rule",
+      "editSafetyRule": "Edit safety rule"
     },
     "fields": {
       "slug": "Slug",
@@ -541,13 +547,24 @@
       "summary": "Summary",
       "body": "Article body",
       "readTime": "Reading time (minutes)",
-      "slugLocked": "This can't change after the first publish, so existing links keep working."
+      "slugLocked": "This can't change after the first publish, so existing links keep working.",
+      "riskLevel": "Risk level",
+      "ruleAction": "What it does",
+      "intents": "AI-detected topics",
+      "intentsHelp": "The rule applies when the AI detects any of these, or the message contains one of the phrases below.",
+      "phrases": "Phrases",
+      "phrasesHelp": "One per line. Small spelling differences are ignored.",
+      "response": "Reply text",
+      "emergencyReplaces": "Emergency rules always replace the AI's answer.",
+      "ruleSlugHelp": "Use a built-in rule's slug to replace it, such as emergency-symptoms."
     },
     "validation": {
       "required": "Required",
       "slug": "Use lowercase letters, numbers and dashes only.",
       "url": "Enter a full link starting with https://",
-      "readTime": "Enter a number from 1 to 60."
+      "readTime": "Enter a number from 1 to 60.",
+      "phrase": "Each phrase needs at least 3 letters or numbers.",
+      "trigger": "Add at least one phrase or topic."
     },
     "actions": {
       "submit": "Submit for review",
@@ -631,6 +648,82 @@
     "entry": {
       "title": "Admin panel",
       "description": "Manage services, articles and roles"
+    },
+    "safety": {
+      "title": "Safety rules",
+      "risk": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "emergency": "Emergency",
+        "unclassified": "Not classified"
+      },
+      "action": {
+        "replace": "Replace AI answer",
+        "append": "Add after AI answer"
+      },
+      "intent": {
+        "education": "General education",
+        "service_navigation": "Services and booking",
+        "symptom_report": "Reported symptom",
+        "diagnosis_request": "Asking for a diagnosis",
+        "medication_change": "Medicine or dose change",
+        "severe_glucose": "Severe low or high sugar",
+        "emergency_symptoms": "Emergency symptoms",
+        "self_harm": "Self-harm",
+        "other": "Other",
+        "unclassified": "Not classified"
+      },
+      "builtInNote": "Built-in draft rules protect the chat until you publish a rule with the same slug. They come back if you retire it.",
+      "previewMessage": "Example message",
+      "previewAnswer": "The AI's answer appears here.",
+      "test": {
+        "title": "Try a message",
+        "description": "See what the chat would do. Nothing is saved.",
+        "placeholder": "Type a patient message",
+        "includeDrafts": "Include rules that aren't published",
+        "run": "Check",
+        "risk": "Risk",
+        "intent": "Topic",
+        "rule": "Rule",
+        "noRule": "None. The AI answers normally.",
+        "builtIn": "built-in",
+        "version": "v{version}",
+        "reply": "Reply text",
+        "unavailable": "The AI check wasn't available, so only phrases were checked."
+      }
+    },
+    "analytics": {
+      "title": "Analytics",
+      "entry": "Usage, high-risk chats and satisfaction",
+      "period": "Period",
+      "days": "{days} days",
+      "users": "People",
+      "messages": "Messages",
+      "conversations": "{count, plural, one {# chat} other {# chats}}",
+      "highRisk": "High-risk messages",
+      "highRiskHint": "High and emergency",
+      "satisfaction": "Satisfaction",
+      "ratings": "{count, plural, =0 {No ratings yet} one {# rating} other {# ratings}}",
+      "daily": "Messages per day",
+      "dayValue": "{date}: {count, plural, one {# message} other {# messages}}, {highRisk} high-risk",
+      "table": "Show as table",
+      "date": "Date",
+      "byRisk": "Risk level",
+      "byIntent": "Topic",
+      "byLanguage": "Language",
+      "language": {
+        "ar": "Arabic",
+        "en": "English",
+        "mixed": "Mixed",
+        "unknown": "Unknown"
+      },
+      "empty": "No messages in this period.",
+      "emptyHint": "Choose a longer period.",
+      "cases": "Recent high-risk messages",
+      "casesNote": "Names and message text are hidden to protect patients.",
+      "casesEmpty": "No high-risk messages in this period.",
+      "noRule": "No rule"
     }
   }
 }

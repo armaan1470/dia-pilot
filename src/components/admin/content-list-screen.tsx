@@ -49,6 +49,10 @@ export interface ContentListScreenProps {
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
+  /** Shows a back button, for lists that have no tab of their own. */
+  backHref?: string;
+  /** Extra content between the filters and the list. */
+  children?: React.ReactNode;
 }
 
 /** Searchable, status-filtered list shared by the services and articles screens. */
@@ -66,6 +70,8 @@ export const ContentListScreen: React.FC<ContentListScreenProps> = ({
   isLoading,
   isError,
   onRetry,
+  backHref,
+  children,
 }) => {
   const t = useTranslations("admin.list");
   const tErrors = useTranslations("admin.errors");
@@ -75,6 +81,8 @@ export const ContentListScreen: React.FC<ContentListScreenProps> = ({
     <AdminScreen
       header={{
         title,
+        showBack: Boolean(backHref),
+        fallbackHref: backHref,
         subtitle: items ? t("count", { count: items.length }) : undefined,
         rightAction: canCreate ? (
           <IconButton
@@ -94,6 +102,7 @@ export const ContentListScreen: React.FC<ContentListScreenProps> = ({
         aria-label={searchPlaceholder}
       />
       <StatusFilter value={status} onChange={onStatusChange} />
+      {children}
 
       {isLoading ? (
         <LoadingSkeleton type="list" count={5} />
