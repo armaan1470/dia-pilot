@@ -168,7 +168,7 @@
   "chat": {
     "brand": "DIAPILOT",
     "send": "Send message",
-    "sendError": "Could not send your message. Please try again.",
+    "sendError": "Could not send your message. Please try again. In an emergency, call 997 now.",
     "title": "AI Assistant",
     "greeting": "Hello...",
     "subtitle": "How can I help you today?",

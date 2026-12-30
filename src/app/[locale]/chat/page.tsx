@@ -260,6 +260,9 @@ export default function ChatScreen() {
             <Send className="w-4 h-4 rtl:-scale-x-100" />
           </button>
         </form>
+        <p className="pt-2 px-1 text-[11px] leading-snug text-center text-slate-400">
+          {t("disclaimer")}
+        </p>
       </div>
 
       {/* Persistent Bottom Navigation */}
