@@ -74,6 +74,8 @@
     "signInSubtitle": "Sign in to continue your care journey",
     "password": "PASSWORD",
     "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "forgotPassword": "Forgot password?",
     "signIn": "Sign In",
     "continueAsGuest": "Continue as Guest",

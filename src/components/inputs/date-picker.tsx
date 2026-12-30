@@ -234,7 +234,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <CalendarIcon className="w-4 h-4 text-slate-400 flex-shrink-0" />
             <span className="truncate">
               {parsedDate
-                ? format(parsedDate, "P", { locale: dateLocale })
+                ? format(parsedDate, "dd/MM/yyyy")
                 : placeholder}
             </span>
           </div>

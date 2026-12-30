@@ -64,7 +64,10 @@ export default function RegisterScreen() {
           message: t("validation.fullNameRequired"),
         }),
         dob: z
-          .union([z.date(), z.string()])
+          .union([
+            z.date({ message: t("validation.dobRequired") }),
+            z.string({ message: t("validation.dobRequired") }),
+          ])
           .refine((val) => val !== undefined && val !== null && val !== "", {
             message: t("validation.dobRequired"),
           })
@@ -538,14 +541,20 @@ export default function RegisterScreen() {
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-3 pt-1 px-1">
                         <button
+                          id="agree-terms"
                           type="button"
+                          role="checkbox"
+                          aria-checked={field.value}
                           onClick={() => field.onChange(!field.value)}
                           className="mt-0.5 cursor-pointer flex-shrink-0"
                         >
                           <CustomCheckbox checked={field.value} size="sm" />
                         </button>
 
-                        <p className="text-xs text-slate-300 leading-relaxed">
+                        <label
+                          htmlFor="agree-terms"
+                          className="text-xs text-slate-300 leading-relaxed cursor-pointer"
+                        >
                           {t("agreeTermsText")}{" "}
                           <Link
                             href="/privacy"
@@ -560,7 +569,7 @@ export default function RegisterScreen() {
                           >
                             {t("privacyPolicy")}
                           </Link>
-                        </p>
+                        </label>
                       </div>
                       {fieldState.error && (
                         <p className="text-xs text-rose-400 font-medium px-1">
