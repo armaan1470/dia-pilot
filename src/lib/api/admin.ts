@@ -17,8 +17,6 @@ import type {
   AddStaffInput,
   ArticleInput,
   ChangePasswordInput,
-  ContentCounts,
-  ContentFilters,
   ServiceInput,
   StaffEvent,
   StaffMember,
@@ -27,21 +25,19 @@ import type {
 } from "@/lib/admin/types";
 
 export interface AdminApi {
-  fetchContentCounts(): Promise<ContentCounts>;
-
-  fetchAdminServices(filters?: ContentFilters): Promise<AdminService[]>;
+  fetchAdminServices(): Promise<AdminService[]>;
   fetchAdminService(id: string): Promise<AdminService>;
   createAdminService(input: ServiceInput): Promise<AdminService>;
   updateAdminService(id: string, input: ServiceInput): Promise<AdminService>;
   transitionAdminService(id: string, action: WorkflowAction, note?: string): Promise<AdminService>;
 
-  fetchAdminArticles(filters?: ContentFilters): Promise<AdminArticle[]>;
+  fetchAdminArticles(): Promise<AdminArticle[]>;
   fetchAdminArticle(id: string): Promise<AdminArticle>;
   createAdminArticle(input: ArticleInput): Promise<AdminArticle>;
   updateAdminArticle(id: string, input: ArticleInput): Promise<AdminArticle>;
   transitionAdminArticle(id: string, action: WorkflowAction, note?: string): Promise<AdminArticle>;
 
-  fetchSafetyRules(filters?: ContentFilters): Promise<SafetyRule[]>;
+  fetchSafetyRules(): Promise<SafetyRule[]>;
   fetchSafetyRule(id: string): Promise<SafetyRule>;
   createSafetyRule(input: SafetyRuleInput): Promise<SafetyRule>;
   updateSafetyRule(id: string, input: SafetyRuleInput): Promise<SafetyRule>;

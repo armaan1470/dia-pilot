@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useController, useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -101,6 +101,7 @@ export interface SafetyRuleEditorProps {
 
 export function SafetyRuleEditor({ role, rule }: SafetyRuleEditorProps) {
   const t = useTranslations("admin");
+  const isRtl = useLocale() === "ar";
   const router = useRouter();
   const errorMessage = useAdminErrorMessage();
   const schema = useRuleSchema();
@@ -147,12 +148,12 @@ export function SafetyRuleEditor({ role, rule }: SafetyRuleEditorProps) {
 
   return (
     <ContentEditor<RuleFormValues>
-      title={rule ? t("editor.editSafetyRule") : t("editor.newSafetyRule")}
-      subtitle={rule?.slug}
+      title={rule ? (isRtl ? rule.nameAr : rule.nameEn) : t("editor.newSafetyRule")}
       fallbackHref="/admin/safety"
       role={role}
       record={rule}
       register={register}
+      getValues={getValues}
       errors={formState.errors}
       isDirty={formState.isDirty}
       isSaving={save.isPending}

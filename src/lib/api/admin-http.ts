@@ -1,7 +1,7 @@
 import { ApiError } from "@/lib/api/services";
 import type { AdminApi } from "@/lib/api/admin";
 import type { SafetyRule } from "@/lib/admin/safety";
-import type { AdminArticle, AdminService, ContentFilters } from "@/lib/admin/types";
+import type { AdminArticle, AdminService } from "@/lib/admin/types";
 
 /** Backend errors carry a code as `message`; field validation errors carry a list instead. */
 async function toApiError(response: Response): Promise<ApiError> {
@@ -21,17 +21,9 @@ async function request<T>(path: string, method = "GET", body?: object): Promise<
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-function toQuery({ search, status }: ContentFilters): string {
-  const params = new URLSearchParams();
-  if (search?.trim()) params.set("search", search.trim());
-  if (status && status !== "all") params.set("status", status);
-  const query = params.toString();
-  return query && `?${query}`;
-}
-
 function contentApi<Item, Input extends object>(collection: "services" | "articles" | "safety-rules") {
   return {
-    list: (filters: ContentFilters = {}) => request<Item[]>(collection + toQuery(filters)),
+    list: () => request<Item[]>(collection),
     get: (id: string) => request<Item>(`${collection}/${id}`),
     create: (input: Input) => request<Item>(collection, "POST", input),
     update: (id: string, input: Input) => request<Item>(`${collection}/${id}`, "PUT", input),
@@ -46,7 +38,6 @@ const safetyRules = contentApi<SafetyRule, object>("safety-rules");
 
 /** Admin API backed by the DiaPilot backend, through /api/admin. */
 export const httpAdminApi: AdminApi = {
-  fetchContentCounts: () => request("counts"),
   fetchAdminServices: services.list,
   fetchAdminService: services.get,
   createAdminService: services.create,

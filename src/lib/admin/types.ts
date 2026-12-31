@@ -13,8 +13,6 @@ export const CONTENT_STATUSES: readonly ContentStatus[] = [
 
 export type WorkflowAction = "submit" | "approve" | "return" | "retire";
 
-export type ContentType = "service" | "article";
-
 /** Review metadata shared by services and articles (plan WS2.3). */
 export interface ReviewMeta {
   /** Patients can see a version of this item, whatever its working copy's status. */
@@ -47,11 +45,6 @@ export type ArticleInput = Omit<
   AdminArticle,
   "id" | "approvalStatus" | "version" | keyof ReviewMeta
 >;
-
-export interface ContentFilters {
-  search?: string;
-  status?: ContentStatus | "all";
-}
 
 /** Error codes returned as `ApiError.message`; the UI translates them (admin.errors.*). */
 export const ADMIN_ERROR_CODES = [
@@ -117,9 +110,3 @@ export interface ChangePasswordInput {
 }
 
 export const MIN_STAFF_PASSWORD_LENGTH = 10;
-
-export interface ContentCounts {
-  services: Record<ContentStatus, number>;
-  articles: Record<ContentStatus, number>;
-  safetyRules: Record<ContentStatus, number>;
-}

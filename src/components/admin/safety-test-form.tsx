@@ -11,7 +11,7 @@ import type { SafetyTestResult } from "@/lib/admin/safety";
 import { RiskBadge } from "./risk-badge";
 
 /** Lets staff see which rule a message would trigger before patients meet it. */
-export const SafetyTestCard: React.FC = () => {
+export const SafetyTestForm: React.FC = () => {
   const t = useTranslations("admin.safety.test");
   const errorMessage = useAdminErrorMessage();
   const [message, setMessage] = React.useState("");
@@ -28,14 +28,7 @@ export const SafetyTestCard: React.FC = () => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-lg bg-brand-card border border-brand-border p-4 space-y-3"
-    >
-      <div className="space-y-0.5">
-        <h2 className="text-sm font-bold text-white">{t("title")}</h2>
-        <p className="text-xs text-slate-400">{t("description")}</p>
-      </div>
+    <form onSubmit={handleSubmit} className="space-y-3">
       <TextAreaInput
         aria-label={t("placeholder")}
         placeholder={t("placeholder")}
@@ -49,7 +42,7 @@ export const SafetyTestCard: React.FC = () => {
           test.reset();
         }}
       />
-      <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+      <label className="flex items-center gap-2.5 min-h-10 text-sm text-slate-300 cursor-pointer">
         <input
           type="checkbox"
           checked={includeDrafts}
@@ -57,7 +50,7 @@ export const SafetyTestCard: React.FC = () => {
             setIncludeDrafts(event.target.checked);
             test.reset();
           }}
-          className="size-4 accent-brand-teal"
+          className="size-5 accent-brand-teal"
         />
         {t("includeDrafts")}
       </label>
@@ -75,7 +68,7 @@ function TestResult({ result }: { result: SafetyTestResult }) {
   const { rule, riskLevel, intent } = result;
 
   return (
-    <dl className="border-t border-brand-border pt-3 space-y-2.5 text-xs">
+    <dl className="border-t border-brand-border pt-3 space-y-2.5 text-sm">
       {result.classifiedBy === "unavailable" && (
         <p className="text-amber-200">{t("test.unavailable")}</p>
       )}

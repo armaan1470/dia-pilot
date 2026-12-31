@@ -2,50 +2,33 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import type { ContentStatus } from "@/lib/admin/types";
+import { cn } from "@/lib/utils";
 
-export const statusStyles: Record<ContentStatus, { badge: string; dot: string; text: string }> = {
-  draft: {
-    badge: "bg-slate-500/15 text-slate-300 border-slate-500/30",
-    dot: "bg-slate-400",
-    text: "text-slate-300",
-  },
-  pending_approval: {
-    badge: "bg-amber-400/15 text-amber-200 border-amber-400/30",
-    dot: "bg-amber-400",
-    text: "text-amber-200",
-  },
-  approved: {
-    badge: "bg-emerald-400/15 text-emerald-300 border-emerald-400/30",
-    dot: "bg-emerald-400",
-    text: "text-emerald-300",
-  },
-  retired: {
-    badge: "bg-rose-400/10 text-rose-300 border-rose-400/25",
-    dot: "bg-rose-400",
-    text: "text-rose-300",
-  },
+/** Always shown next to the status name, so the colour is never the only sign. */
+export const statusDot: Record<ContentStatus, string> = {
+  draft: "bg-sky-400",
+  pending_approval: "bg-amber-400",
+  approved: "bg-emerald-400",
+  retired: "bg-slate-500",
 };
 
-export interface StatusBadgeProps {
-  status: ContentStatus;
-  className?: string;
-}
+const statusText: Record<ContentStatus, string> = {
+  draft: "text-sky-300",
+  pending_approval: "text-amber-200",
+  approved: "text-emerald-300",
+  retired: "text-slate-400",
+};
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className }) => {
+export const StatusLabel: React.FC<{ status: ContentStatus; className?: string }> = ({
+  status,
+  className,
+}) => {
   const t = useTranslations("admin.status");
   return (
-    <Badge
-      className={cn(
-        "border text-[11px] font-semibold px-2.5 py-0.5 rounded-full gap-1.5",
-        statusStyles[status].badge,
-        className
-      )}
-    >
-      <span className={cn("w-1.5 h-1.5 rounded-full", statusStyles[status].dot)} />
+    <span className={cn("inline-flex items-center gap-1.5 font-semibold", statusText[status], className)}>
+      <span aria-hidden className={cn("w-2 h-2 rounded-full", statusDot[status])} />
       {t(status)}
-    </Badge>
+    </span>
   );
 };

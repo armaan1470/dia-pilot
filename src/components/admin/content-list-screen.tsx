@@ -1,129 +1,182 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
-import { CONTENT_STATUSES } from "@/lib/admin/types";
-import { useRouter } from "@/i18n/routing";
-import { IconButton } from "@/components/buttons/icon-button";
-import { SearchInput } from "@/components/inputs/search-input";
-import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
-import { ErrorState } from "@/components/feedback/error-state";
+import { useLocale, useTranslations } from "next-intl";
 import { EmptyState } from "@/components/feedback/empty-state";
-import { AdminScreen } from "./admin-screen";
-import { ContentListItem, type ContentListItemProps } from "./content-list-item";
-import { StatusFilter, type StatusFilterValue } from "./status-filter";
+import { ErrorState } from "@/components/feedback/error-state";
+import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { useContentItems } from "@/hooks/queries/use-admin";
+import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
+import { useListState } from "@/hooks/use-list-state";
+import type { ContentItem, ContentKind } from "@/lib/admin/content-items";
+import { matchesSearch, paginate } from "@/lib/admin/list-tools";
+import { RISK_LEVELS } from "@/lib/admin/safety";
+import { CONTENT_STATUSES } from "@/lib/admin/types";
+import { useAdminSession } from "@/lib/admin/use-admin-session";
+import { PERMISSIONS } from "@/lib/admin/workflow";
+import { AccountButton } from "./account-button";
+import { AdminScreen, FloatingAction } from "./admin-screen";
+import { ContentKindTabs } from "./content-kind-tabs";
+import { ContentRow } from "./content-row";
+import { ListControls, type FilterGroup } from "./list-controls";
+import { PagedList } from "./list-panel";
 
-/** Search + status filter state; the initial status can come from `?status=` (overview tiles). */
-export function useContentListFilters() {
-  const searchParams = useSearchParams();
-  const initialStatus = searchParams.get("status");
-  const [search, setSearch] = React.useState("");
-  const [status, setStatus] = React.useState<StatusFilterValue>(
-    (CONTENT_STATUSES as readonly string[]).includes(initialStatus ?? "")
-      ? (initialStatus as StatusFilterValue)
-      : "all",
+const ALL = "all";
+const DEFAULTS = { status: ALL, sort: "recent", category: ALL, risk: ALL };
+type Values = typeof DEFAULTS;
+
+const riskRank = (item: ContentItem) => (item.riskLevel ? RISK_LEVELS.indexOf(item.riskLevel) : -1);
+
+function matchesFilters(item: ContentItem, { category, risk }: Pick<Values, "category" | "risk">) {
+  return (
+    (category === ALL || item.category?.en === category) && (risk === ALL || item.riskLevel === risk)
   );
-  const deferredSearch = React.useDeferredValue(search);
-  return {
-    search,
-    setSearch,
-    status,
-    setStatus,
-    filters: { search: deferredSearch, status },
+}
+
+function sortItems(items: ContentItem[], sort: string, locale: "ar" | "en"): ContentItem[] {
+  const byRecent = (a: ContentItem, b: ContentItem) => b.updatedAt.localeCompare(a.updatedAt);
+  const compare: Record<string, (a: ContentItem, b: ContentItem) => number> = {
+    oldest: (a, b) => byRecent(b, a),
+    title: (a, b) => a.title[locale].localeCompare(b.title[locale], locale),
+    risk: (a, b) => riskRank(b) - riskRank(a) || byRecent(a, b),
   };
+  return [...items].sort(compare[sort] ?? byRecent);
 }
 
 export interface ContentListScreenProps {
-  title: string;
-  searchPlaceholder: string;
-  newLabel: string;
-  newHref: string;
-  canCreate: boolean;
-  search: string;
-  onSearchChange: (value: string) => void;
-  status: StatusFilterValue;
-  onStatusChange: (value: StatusFilterValue) => void;
-  items: (ContentListItemProps & { id: string })[] | undefined;
-  isLoading: boolean;
-  isError: boolean;
-  onRetry: () => void;
-  /** Shows a back button, for lists that have no tab of their own. */
-  backHref?: string;
-  /** Extra content between the filters and the list. */
-  children?: React.ReactNode;
+  kind: ContentKind;
+  /** Extra button in the header. */
+  headerAction?: React.ReactNode;
+  /** Shown under the list. */
+  footnote?: string;
 }
 
-/** Searchable, status-filtered list shared by the services and articles screens. */
-export const ContentListScreen: React.FC<ContentListScreenProps> = ({
-  title,
-  searchPlaceholder,
-  newLabel,
-  newHref,
-  canCreate,
-  search,
-  onSearchChange,
-  status,
-  onStatusChange,
-  items,
-  isLoading,
-  isError,
-  onRetry,
-  backHref,
-  children,
-}) => {
-  const t = useTranslations("admin.list");
-  const tErrors = useTranslations("admin.errors");
-  const router = useRouter();
+/** The list of services, articles or safety rules. */
+export const ContentListScreen: React.FC<ContentListScreenProps> = ({ kind, headerAction, footnote }) => {
+  const t = useTranslations("admin");
+  const locale = useLocale() as "ar" | "en";
+  const errorMessage = useAdminErrorMessage();
+  const { role } = useAdminSession();
+  const content = useContentItems(kind);
+  const { search, setSearch, values, setValues, page, setPage, clear } = useListState(DEFAULTS);
+
+  const all = content.data ?? [];
+  const found = all.filter((item) => matchesSearch(search, [item.title.ar, item.title.en, item.slug]));
+  const withStatus = (items: ContentItem[], status: string) =>
+    status === ALL ? items : items.filter((item) => item.status === status);
+  const filtered = found.filter((item) => matchesFilters(item, values));
+  const shown = sortItems(withStatus(filtered, values.status), values.sort, locale);
+
+  const option = (value: string, label: string) => ({ value, label });
+  const sort: FilterGroup = {
+    key: "sort",
+    label: t("list.sortBy"),
+    defaultValue: DEFAULTS.sort,
+    options: ["recent", "oldest", "title", ...(kind === "safety" ? ["risk"] : [])].map((value) =>
+      option(value, t(`list.sorts.${value as "recent" | "oldest" | "title" | "risk"}`)),
+    ),
+  };
+  const filters: FilterGroup[] = [];
+  if (kind === "articles") {
+    const categories = new Map(all.map(({ category }) => [category?.en ?? "", category?.[locale] ?? ""]));
+    filters.push({
+      key: "category",
+      label: t("fields.category"),
+      defaultValue: ALL,
+      options: [
+        option(ALL, t("status.all")),
+        ...[...categories]
+          .map(([value, label]) => option(value, label))
+          .sort((a, b) => a.label.localeCompare(b.label, locale)),
+      ],
+    });
+  }
+  if (kind === "safety") {
+    filters.push({
+      key: "risk",
+      label: t("fields.riskLevel"),
+      defaultValue: ALL,
+      options: [
+        option(ALL, t("status.all")),
+        ...[...RISK_LEVELS].reverse().map((level) => option(level, t(`safety.risk.${level}`))),
+      ],
+    });
+  }
 
   return (
     <AdminScreen
       header={{
-        title,
-        showBack: Boolean(backHref),
-        fallbackHref: backHref,
-        subtitle: items ? t("count", { count: items.length }) : undefined,
-        rightAction: canCreate ? (
-          <IconButton
-            icon={<Plus className="w-5 h-5" />}
-            onClick={() => router.push(newHref)}
-            aria-label={newLabel}
-            title={newLabel}
-          />
-        ) : undefined,
+        title: t("nav.content"),
+        action: (
+          <>
+            {headerAction}
+            <AccountButton />
+          </>
+        ),
       }}
+      toolbar={<ContentKindTabs current={kind} />}
+      floatingAction={
+        role && PERMISSIONS[role].createContent ? (
+          <FloatingAction label={t(`list.new.${kind}`)} href={`/admin/${kind}/new`} />
+        ) : undefined
+      }
     >
-      <SearchInput
-        value={search}
-        onChange={(event) => onSearchChange(event.target.value)}
-        onClear={() => onSearchChange("")}
-        placeholder={searchPlaceholder}
-        aria-label={searchPlaceholder}
+      <ListControls
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t(`list.search.${kind}`)}
+        chips={{
+          label: t("editor.meta.status"),
+          value: values.status,
+          onChange: (status) => setValues({ status }),
+          options: [ALL, ...CONTENT_STATUSES].map((value) => ({
+            value,
+            label: t(`status.${value as "all"}`),
+            count: content.data && withStatus(filtered, value).length,
+          })),
+        }}
+        sort={sort}
+        filters={filters}
+        values={values}
+        onApply={setValues}
+        countFor={(draft) =>
+          withStatus(
+            found.filter((item) => matchesFilters(item, { ...values, ...draft })),
+            values.status,
+          ).length
+        }
+        total={content.data && shown.length}
       />
-      <StatusFilter value={status} onChange={onStatusChange} />
-      {children}
 
-      {isLoading ? (
+      {content.isLoading ? (
         <LoadingSkeleton type="list" count={5} />
-      ) : isError ? (
+      ) : !content.data ? (
         <ErrorState
-          title={t("loadError")}
-          message={tErrors("generic")}
-          retryLabel={t("retry")}
-          onRetry={onRetry}
+          title={t("list.loadError")}
+          message={errorMessage(content.error)}
+          retryLabel={t("list.retry")}
+          onRetry={() => content.refetch()}
         />
-      ) : items && items.length > 0 ? (
-        <ul className="space-y-2.5">
-          {items.map(({ id, ...item }) => (
-            <li key={id}>
-              <ContentListItem {...item} />
-            </li>
-          ))}
-        </ul>
+      ) : shown.length > 0 ? (
+        <PagedList
+          page={paginate(shown, page)}
+          onPageChange={setPage}
+          getKey={(item) => item.id}
+          renderItem={(item) => <ContentRow item={item} />}
+        />
+      ) : all.length > 0 ? (
+        <EmptyState
+          title={t("list.noMatch")}
+          description={t("list.noMatchHint")}
+          actionLabel={t("list.clear")}
+          onAction={clear}
+          showMascot={false}
+        />
       ) : (
-        <EmptyState title={t("empty")} description={t("emptyHint")} showMascot={false} className="py-10" />
+        <EmptyState title={t("list.empty")} description={t("list.emptyHint")} showMascot={false} />
       )}
+
+      {footnote && <p className="text-xs leading-relaxed text-slate-400 px-1">{footnote}</p>}
     </AdminScreen>
   );
 };

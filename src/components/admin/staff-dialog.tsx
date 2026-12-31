@@ -20,9 +20,9 @@ export interface StaffDialogProps {
 /** Shared frame for the dialogs on the Staff page. */
 export const StaffDialog: React.FC<StaffDialogProps> = ({ title, description, onClose, children }) => (
   <AlertDialog open onOpenChange={(open) => !open && onClose?.()}>
-    <AlertDialogContent className="bg-brand-card border border-brand-border text-white max-w-[calc(100vw-2.5rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 gap-4">
+    <AlertDialogContent className="bg-brand-card border border-brand-border text-white rtl:font-cairo max-w-[calc(100vw-2.5rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 gap-4">
       <AlertDialogHeader className="place-items-start text-start">
-        <AlertDialogTitle className="text-base font-bold text-white">{title}</AlertDialogTitle>
+        <AlertDialogTitle className="text-base font-bold text-white rtl:font-cairo">{title}</AlertDialogTitle>
         <AlertDialogDescription className="text-sm text-slate-400 leading-relaxed">
           {description}
         </AlertDialogDescription>

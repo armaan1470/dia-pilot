@@ -2,17 +2,22 @@
 
 import * as React from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import type { FieldErrors, FieldValues, Path, UseFormRegister } from "react-hook-form";
-import { Eye, Info, MessageSquareWarning, Save } from "lucide-react";
-import { PrimaryButton } from "@/components/buttons/primary-button";
-import { SecondaryButton } from "@/components/buttons/secondary-button";
+import type {
+  FieldErrors,
+  FieldValues,
+  Path,
+  UseFormGetValues,
+  UseFormRegister,
+} from "react-hook-form";
+import { Eye, MessageSquareWarning } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/inputs/text-input";
 import { TextAreaInput } from "@/components/inputs/text-area-input";
 import { SegmentedControl } from "@/components/inputs/segmented-control";
-import { AdminActionBar, AdminScreen } from "./admin-screen";
+import { AdminScreen } from "./admin-screen";
 import { ContentPreview } from "./content-preview";
-import { StatusBadge } from "./status-badge";
-import { WorkflowActions } from "./workflow-actions";
+import { EditorActions } from "./editor-actions";
+import { StatusLabel } from "./status-badge";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
 import { canEditContent, canPerform, isOwnWork } from "@/lib/admin/workflow";
 import type { ContentStatus, ReviewMeta, WorkflowAction } from "@/lib/admin/types";
@@ -33,12 +38,12 @@ export type EditorRecord = ReviewMeta & { approvalStatus: ContentStatus; version
 
 export interface ContentEditorProps<TValues extends FieldValues> {
   title: string;
-  subtitle?: string;
   fallbackHref: string;
   role: StaffRole;
   /** Undefined while creating a new item. */
   record?: EditorRecord;
   register: UseFormRegister<TValues>;
+  getValues: UseFormGetValues<TValues>;
   errors: FieldErrors<TValues>;
   isDirty: boolean;
   isSaving: boolean;
@@ -53,14 +58,17 @@ export interface ContentEditorProps<TValues extends FieldValues> {
 
 const LANGUAGE_SUFFIX: Record<ContentLanguage, "Ar" | "En"> = { ar: "Ar", en: "En" };
 
-/** Shared bilingual editor for services and articles (plan WS2.6–2.9). */
+/**
+ * Shared bilingual editor for services, articles and safety rules (plan WS2.6–2.9). People who
+ * can't edit the item see its text laid out for reading instead of a locked form.
+ */
 export function ContentEditor<TValues extends FieldValues>({
   title,
-  subtitle,
   fallbackHref,
   role,
   record,
   register,
+  getValues,
   errors,
   isDirty,
   isSaving,
@@ -82,7 +90,9 @@ export function ContentEditor<TValues extends FieldValues>({
 
   const status = record?.approvalStatus ?? "draft";
   const isEditable = canEditContent(role, status);
-  const readOnlyMessage = isEditable
+  const ownWork = Boolean(record && isOwnWork(record, userId));
+  const canReview = Boolean(record && canPerform(role, record, "approve"));
+  const readOnlyMessage = isEditable || (canReview && !ownWork)
     ? null
     : status === "draft" || status === "approved"
       ? t("editor.readOnly.noPermission")
@@ -95,9 +105,8 @@ export function ContentEditor<TValues extends FieldValues>({
       : isEditable
         ? t("editor.live.published")
         : null;
-  const ownWork = Boolean(record && isOwnWork(record, userId));
   const ownWorkMessage =
-    ownWork && record && canPerform(role, record, "approve") ? t("editor.ownWork") : null;
+    ownWork && canReview ? t("editor.ownWork") : null;
   const notices = [readOnlyMessage, ownWorkMessage, liveMessage].filter((message) => message !== null);
 
   const hasLanguageErrors = (lang: ContentLanguage) =>
@@ -106,99 +115,85 @@ export function ContentEditor<TValues extends FieldValues>({
   const formatDate = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
 
+  // First for a new item, because it needs them; later they rarely change.
+  const detailsSection = (
+    <section className="rounded-lg bg-brand-card border border-brand-border p-4 space-y-4">
+      <h2 className="text-sm font-bold text-white">{t("editor.details")}</h2>
+      {details}
+    </section>
+  );
+
   return (
     <>
       <AdminScreen
         header={{
           title,
-          subtitle,
-          showBack: true,
-          fallbackHref,
-          rightAction: record ? <StatusBadge status={status} /> : undefined,
+          backHref: fallbackHref,
+          action: (
+            <Button
+              type="button"
+              onClick={() => setIsPreviewOpen(true)}
+              className="h-11 rounded-full px-4 gap-1.5 text-sm font-semibold bg-brand-card hover:bg-brand-card-light text-white border border-brand-border cursor-pointer"
+            >
+              <Eye className="w-4 h-4" />
+              {t("editor.preview")}
+            </Button>
+          ),
         }}
         actionBar={
-          <AdminActionBar>
-            {record && isDirty && (
-              <p className="text-[11px] text-amber-200 text-center">{t("editor.unsaved")}</p>
-            )}
-            <div className="flex gap-2.5">
-              <SecondaryButton
-                type="button"
-                className="flex-1 min-w-0"
-                leftIcon={<Eye className="w-4 h-4" />}
-                onClick={() => setIsPreviewOpen(true)}
-              >
-                {t("editor.preview")}
-              </SecondaryButton>
-              {isEditable && (
-                <PrimaryButton
-                  type="button"
-                  className="flex-1 min-w-0"
-                  leftIcon={<Save className="w-4 h-4" />}
-                  isLoading={isSaving}
-                  disabled={Boolean(record) && !isDirty}
-                  onClick={onSave}
-                >
-                  {record ? t("editor.save") : t("editor.create")}
-                </PrimaryButton>
-              )}
-            </div>
-            {record && (
-              <WorkflowActions
-                role={role}
-                state={record}
-                onAction={onTransition}
-                isPending={isTransitionPending}
-                disabled={isDirty}
-                isOwnWork={ownWork}
-              />
-            )}
-          </AdminActionBar>
+          <EditorActions
+            role={role}
+            state={record}
+            isOwnWork={ownWork}
+            isDirty={isDirty}
+            isSaving={isSaving}
+            onSave={onSave}
+            onAction={onTransition}
+            isActionPending={isTransitionPending}
+          />
         }
-        className="pb-24"
       >
-        {notices.map((message) => (
-          <div
-            key={message}
-            className="rounded-lg border border-brand-border bg-brand-card p-3 flex items-start gap-2.5"
-          >
-            <Info className="w-4 h-4 text-brand-teal flex-shrink-0 mt-0.5" />
-            <p className="text-xs leading-relaxed text-slate-300">{message}</p>
-          </div>
-        ))}
+        {record && (
+          <section className="space-y-2">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <StatusLabel status={status} />
+              <span className="text-slate-400">{t("editor.version", { version: record.version })}</span>
+            </div>
+            {notices.map((message) => (
+              <p key={message} className="text-sm leading-relaxed text-slate-300">
+                {message}
+              </p>
+            ))}
+            <p className="text-xs leading-relaxed text-slate-400">
+              {t("editor.updated", { date: formatDate(record.updatedAt) })}
+              {record.publishedAt && (
+                <span className="block">
+                  {t("editor.published", { date: formatDate(record.publishedAt) })}
+                </span>
+              )}
+            </p>
+          </section>
+        )}
 
         {record?.reviewNote && status === "draft" && (
-          <div className="rounded-lg border border-amber-400/25 bg-amber-400/10 p-3 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200">
-              <MessageSquareWarning className="w-4 h-4" />
+          <div className="rounded-lg border border-amber-400/25 bg-amber-400/10 p-4 space-y-1">
+            <div className="flex items-center gap-1.5 text-sm font-bold text-amber-200">
+              <MessageSquareWarning aria-hidden className="w-4 h-4" />
               {t("editor.reviewNote")}
             </div>
-            <p dir="auto" className="text-xs leading-relaxed text-amber-100/80 select-text">
+            <p dir="auto" className="text-sm leading-relaxed text-amber-100 select-text">
               {record.reviewNote}
             </p>
             {record.reviewedAt && (
-              <p className="text-[11px] text-amber-100/50">
+              <p className="text-xs text-amber-100/70">
                 {t("editor.reviewedBy", { date: formatDate(record.reviewedAt) })}
               </p>
             )}
           </div>
         )}
 
-        {record && (
-          <dl className="grid grid-cols-2 gap-2.5">
-            <MetaItem label={t("editor.meta.version")} value={record.version} />
-            <MetaItem label={t("editor.meta.updated")} value={formatDate(record.updatedAt)} />
-            {record.publishedAt && (
-              <MetaItem label={t("editor.meta.published")} value={formatDate(record.publishedAt)} />
-            )}
-          </dl>
-        )}
-
         <fieldset disabled={!isEditable} className="space-y-4 min-w-0">
-          <section className="rounded-lg bg-brand-card border border-brand-border p-4 space-y-4">
-            <h2 className="text-sm font-bold text-white">{t("editor.details")}</h2>
-            {details}
-          </section>
+          {!record && detailsSection}
 
           <section className="space-y-3">
             <SegmentedControl<ContentLanguage>
@@ -220,6 +215,9 @@ export function ContentEditor<TValues extends FieldValues>({
             >
               {languageFields.map((field) => {
                 const name = `${field.name}${LANGUAGE_SUFFIX[language]}` as Path<TValues>;
+                if (!isEditable) {
+                  return <ReadOnlyField key={name} label={field.label} value={getValues(name)} />;
+                }
                 const error = errors[name]?.message as string | undefined;
                 return field.multiline ? (
                   <TextAreaInput
@@ -242,6 +240,8 @@ export function ContentEditor<TValues extends FieldValues>({
               })}
             </div>
           </section>
+
+          {record && detailsSection}
         </fieldset>
       </AdminScreen>
 
@@ -254,11 +254,18 @@ export function ContentEditor<TValues extends FieldValues>({
   );
 }
 
-function MetaItem({ label, value }: { label: string; value: string }) {
+function ReadOnlyField({ label, value }: { label: string; value: string }) {
+  const t = useTranslations("admin.editor");
   return (
-    <div className="rounded-lg bg-brand-card border border-brand-border px-3 py-2.5 min-w-0">
-      <dt className="text-[11px] font-semibold text-slate-400">{label}</dt>
-      <dd className="text-xs font-semibold text-white mt-0.5 truncate">{value}</dd>
+    <div className="space-y-1">
+      <p className="text-xs font-semibold text-slate-400">{label}</p>
+      {value.trim() ? (
+        <p dir="auto" className="text-sm leading-relaxed text-white whitespace-pre-line select-text">
+          {value}
+        </p>
+      ) : (
+        <p className="text-sm text-amber-200">{t("missing")}</p>
+      )}
     </div>
   );
 }

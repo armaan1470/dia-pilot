@@ -98,9 +98,9 @@ Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `m
 | Notifications, privacy | Static | Switches are not saved. "Request deletion" does nothing |
 | Help | Static | Contact details are not confirmed (section 8) |
 | Profile | Real data | Invented numbers removed |
-| Safety rules (`/admin/safety`) | Built on the Phase 3 branch, not deployed | Create, edit, review, and try a message. Opened from the admin overview |
+| Safety rules (`/admin/safety`) | Built on the Phase 3 branch, not deployed | Create, edit, review, and try a message. Under **Content** in the admin panel |
 | Analytics (`/admin/analytics`) | Built on the Phase 3 branch, not deployed | Usage, risk levels, topics, ratings, and recent high-risk messages without names or text |
-| Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles, approval and staff use the API. All of it needs the service role key (3.2) |
+| Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles, approval and staff use the API. All of it needs the service role key (3.2). The home page lists what each person has to do next. Lists have search, filters, sorting and pages of 10, all worked out in the browser, because the API returns every item at once |
 | Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat; staff can't open the patient app |
 
 ## 5. Done since 26 December

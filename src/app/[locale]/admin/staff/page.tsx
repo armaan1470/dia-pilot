@@ -1,19 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
-import { ChevronRight, Info, UserPlus } from "lucide-react";
-import { PrimaryButton } from "@/components/buttons/primary-button";
-import { SectionHeader } from "@/components/navigation/section-header";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronRight } from "lucide-react";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { showToast } from "@/components/feedback/app-toaster";
+import { SegmentedControl } from "@/components/inputs/segmented-control";
+import { AccountButton } from "@/components/admin/account-button";
 import { AddStaffDialog } from "@/components/admin/add-staff-dialog";
-import { AdminScreen } from "@/components/admin/admin-screen";
+import { AdminScreen, FloatingAction } from "@/components/admin/admin-screen";
 import { ConfirmActionDialog } from "@/components/admin/confirm-action-dialog";
+import { ListControls } from "@/components/admin/list-controls";
+import { PagedList } from "@/components/admin/list-panel";
 import { ManageStaffDialog } from "@/components/admin/manage-staff-dialog";
-import { RoleBadge } from "@/components/admin/role-badge";
+import { StaffAvatar } from "@/components/admin/staff-avatar";
 import { StaffHistory } from "@/components/admin/staff-history";
 import { TemporaryPasswordDialog } from "@/components/admin/temporary-password-dialog";
 import {
@@ -26,18 +28,25 @@ import {
   useStaffHistory,
 } from "@/hooks/queries/use-admin";
 import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
+import { useListState } from "@/hooks/use-list-state";
+import { matchesSearch, paginate } from "@/lib/admin/list-tools";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
 import { canManageStaff } from "@/lib/admin/workflow";
 import type { StaffMember, StaffWithPassword } from "@/lib/admin/types";
-import { cn } from "@/lib/utils";
+import { STAFF_ROLES } from "@/lib/auth/roles";
 
 type OpenDialog =
   | { type: "add" }
   | { type: "manage" | "reset" | "remove"; member: StaffMember }
   | { type: "password"; member: StaffWithPassword };
 
+const ALL = "all";
+const DEFAULTS = { view: "people", access: "active", role: ALL, sort: "name" };
+type Values = typeof DEFAULTS;
+
 export default function AdminStaffScreen() {
   const t = useTranslations("admin");
+  const locale = useLocale();
   const session = useAdminSession();
   const canManage = canManageStaff(session.role);
   const errorMessage = useAdminErrorMessage();
@@ -50,10 +59,11 @@ export default function AdminStaffScreen() {
   const restore = useRestoreStaff();
   const [dialog, setDialog] = React.useState<OpenDialog | null>(null);
   const close = () => setDialog(null);
+  const { search, setSearch, values, setValues, page, setPage, clear } = useListState(DEFAULTS);
 
   if (!canManage) {
     return (
-      <AdminScreen header={{ title: t("staff.title") }}>
+      <AdminScreen header={{ title: t("staff.title"), action: <AccountButton /> }}>
         <EmptyState
           title={t("noAccess.adminOnlyTitle")}
           description={t("noAccess.adminOnlyDescription")}
@@ -78,61 +88,44 @@ export default function AdminStaffScreen() {
     close();
   };
 
-  const groups = [
-    { key: "active", members: staff.data?.filter((member) => member.isActive) ?? [] },
-    { key: "removed", members: staff.data?.filter((member) => !member.isActive) ?? [] },
-  ] as const;
+  const found = (staff.data ?? []).filter((member) =>
+    matchesSearch(search, [member.fullName, member.email]),
+  );
+  const withFilters = ({ access, role }: Pick<Values, "access" | "role">) =>
+    found.filter(
+      (member) =>
+        (access === ALL || member.isActive === (access === "active")) &&
+        (role === ALL || member.role === role),
+    );
+  const shown = withFilters(values).sort(
+    (a, b) =>
+      (values.sort === "role" ? STAFF_ROLES.indexOf(a.role) - STAFF_ROLES.indexOf(b.role) : 0) ||
+      a.fullName.localeCompare(b.fullName, locale),
+  );
 
   return (
-    <AdminScreen header={{ title: t("staff.title"), subtitle: t("staff.subtitle") }}>
-      <PrimaryButton
-        type="button"
-        leftIcon={<UserPlus className="w-4 h-4" />}
-        onClick={() => setDialog({ type: "add" })}
-      >
-        {t("staff.add")}
-      </PrimaryButton>
-
-      {staff.isLoading ? (
-        <LoadingSkeleton type="list" count={4} />
-      ) : staff.isError ? (
-        <ErrorState
-          title={t("list.loadError")}
-          message={errorMessage(staff.error)}
-          retryLabel={t("list.retry")}
-          onRetry={() => staff.refetch()}
+    <AdminScreen
+      header={{ title: t("staff.title"), action: <AccountButton /> }}
+      toolbar={
+        <SegmentedControl
+          ariaLabel={t("staff.title")}
+          value={values.view}
+          onChange={(view) => setValues({ view })}
+          options={[
+            { value: "people", label: t("staff.people") },
+            { value: "history", label: t("staff.history.title") },
+          ]}
         />
-      ) : (
-        groups.map(
-          ({ key, members }) =>
-            members.length > 0 && (
-              <section key={key}>
-                <SectionHeader title={t(`staff.${key}`)} />
-                <ul className="space-y-2.5">
-                  {members.map((member) => (
-                    <li key={member.id}>
-                      <StaffRow
-                        member={member}
-                        isSelf={member.id === session.userId}
-                        onOpen={() => setDialog({ type: "manage", member })}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
+      }
+      floatingAction={
+        values.view === "history" ? undefined : (
+          <FloatingAction label={t("staff.add")} onClick={() => setDialog({ type: "add" })} />
         )
-      )}
-
-      <div className="rounded-lg border border-brand-border bg-brand-card p-3 flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-brand-teal flex-shrink-0 mt-0.5" />
-        <p className="text-xs leading-relaxed text-slate-400">{t("staff.note")}</p>
-      </div>
-
-      <section>
-        <SectionHeader title={t("staff.history.title")} />
-        {history.isLoading ? (
-          <LoadingSkeleton type="list" count={2} />
+      }
+    >
+      {values.view === "history" ? (
+        history.data ? (
+          <StaffHistory events={history.data} page={page} onPageChange={setPage} />
         ) : history.isError ? (
           <ErrorState
             title={t("list.loadError")}
@@ -141,9 +134,85 @@ export default function AdminStaffScreen() {
             onRetry={() => history.refetch()}
           />
         ) : (
-          <StaffHistory events={history.data ?? []} />
-        )}
-      </section>
+          <LoadingSkeleton type="list" count={4} />
+        )
+      ) : (
+        <>
+          <ListControls
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder={t("staff.search")}
+            chips={{
+              label: t("staff.access"),
+              value: values.access,
+              onChange: (access) => setValues({ access }),
+              options: (["active", "removed", ALL] as const).map((access) => ({
+                value: access,
+                label: access === ALL ? t("status.all") : t(`staff.${access as "active" | "removed"}`),
+                count: staff.data && withFilters({ access, role: values.role }).length,
+              })),
+            }}
+            sort={{
+              key: "sort",
+              label: t("list.sortBy"),
+              defaultValue: DEFAULTS.sort,
+              options: [
+                { value: "name", label: t("list.sorts.title") },
+                { value: "role", label: t("staff.role") },
+              ],
+            }}
+            filters={[
+              {
+                key: "role",
+                label: t("staff.role"),
+                defaultValue: ALL,
+                options: [
+                  { value: ALL, label: t("status.all") },
+                  ...STAFF_ROLES.map((role) => ({ value: role, label: t(`roles.${role}`) })),
+                ],
+              },
+            ]}
+            values={values}
+            onApply={setValues}
+            countFor={(draft) => withFilters({ ...values, ...draft }).length}
+            total={staff.data && shown.length}
+          />
+
+          {staff.isLoading ? (
+            <LoadingSkeleton type="list" count={4} />
+          ) : !staff.data ? (
+            <ErrorState
+              title={t("list.loadError")}
+              message={errorMessage(staff.error)}
+              retryLabel={t("list.retry")}
+              onRetry={() => staff.refetch()}
+            />
+          ) : shown.length > 0 ? (
+            <PagedList
+              page={paginate(shown, page)}
+              onPageChange={setPage}
+              getKey={(member) => member.id}
+              renderItem={(member) => (
+                <StaffRow
+                  member={member}
+                  isSelf={member.id === session.userId}
+                  onOpen={() => setDialog({ type: "manage", member })}
+                />
+              )}
+            />
+          ) : (
+            <EmptyState
+              title={t("list.noMatch")}
+              description={t("list.noMatchHint")}
+              actionLabel={t("list.clear")}
+              onAction={clear}
+              showMascot={false}
+            />
+          )}
+
+          <p className="text-xs leading-relaxed text-slate-400 px-1">{t("staff.note")}</p>
+        </>
+      )}
 
       {dialog?.type === "add" && (
         <AddStaffDialog
@@ -204,43 +273,36 @@ function StaffRow({
   isSelf: boolean;
   onOpen: () => void;
 }) {
-  const t = useTranslations("admin.staff");
+  const t = useTranslations("admin");
   return (
     <button
       type="button"
       disabled={isSelf}
       onClick={onOpen}
-      className="w-full rounded-lg bg-brand-card hover:bg-brand-card-light border border-brand-border hover:border-brand-teal/40 p-3.5 flex items-center gap-3 text-start cursor-pointer active:scale-[0.99] transition-all shadow-sm disabled:cursor-default disabled:hover:bg-brand-card disabled:hover:border-brand-border disabled:active:scale-100 group"
+      className="w-full px-4 py-3 min-h-16 flex items-center gap-3 text-start cursor-pointer active:bg-brand-card-light transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-teal disabled:cursor-default disabled:active:bg-transparent"
     >
-      <span
-        className={cn(
-          "w-10 h-10 rounded-lg bg-brand-card-light border border-brand-border flex items-center justify-center text-sm font-black text-white flex-shrink-0",
-          !member.isActive && "opacity-50"
-        )}
-      >
-        {member.fullName.charAt(0).toUpperCase()}
-      </span>
-      <span className="flex-1 min-w-0 space-y-1">
-        <span className="flex items-center gap-2 min-w-0">
-          <span className="text-sm font-bold text-white truncate">{member.fullName}</span>
-          {isSelf && (
-            <span className="text-[11px] font-semibold text-brand-teal flex-shrink-0">{t("you")}</span>
-          )}
+      <StaffAvatar name={member.fullName} className={member.isActive ? undefined : "opacity-50"} />
+      <span className="flex-1 min-w-0 space-y-0.5">
+        <span className="flex items-baseline gap-2 min-w-0">
+          <span className="text-sm font-semibold text-white truncate">{member.fullName}</span>
+          {isSelf && <span className="text-xs text-slate-400 flex-shrink-0">{t("staff.you")}</span>}
         </span>
         {member.email && (
-          <span className="block text-xs text-slate-400 truncate" dir="ltr">
-            {member.email}
+          <span className="block text-xs text-slate-400 truncate">
+            <bdi>{member.email}</bdi>
           </span>
         )}
-        <span className="flex items-center gap-2 flex-wrap">
-          <RoleBadge role={member.role} />
-          {member.isActive && member.mustChangePassword && (
-            <span className="text-[11px] text-amber-200">{t("temporary")}</span>
-          )}
+        <span className="flex flex-wrap gap-x-3 text-xs">
+          <span className="font-semibold text-slate-200">{t(`roles.${member.role}`)}</span>
+          {member.isActive
+            ? member.mustChangePassword && (
+                <span className="text-amber-200">{t("staff.temporary")}</span>
+              )
+            : <span className="text-rose-300">{t("staff.removed")}</span>}
         </span>
       </span>
       {!isSelf && (
-        <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-slate-300 rtl:rotate-180 transition-colors flex-shrink-0" />
+        <ChevronRight aria-hidden className="w-4 h-4 text-slate-400 rtl:rotate-180 flex-shrink-0" />
       )}
     </button>
   );

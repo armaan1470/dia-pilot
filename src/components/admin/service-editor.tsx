@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -110,6 +110,7 @@ export interface ServiceEditorProps {
 
 export function ServiceEditor({ role, service }: ServiceEditorProps) {
   const t = useTranslations("admin");
+  const isRtl = useLocale() === "ar";
   const router = useRouter();
   const errorMessage = useAdminErrorMessage();
   const schema = useServiceSchema();
@@ -163,12 +164,12 @@ export function ServiceEditor({ role, service }: ServiceEditorProps) {
 
   return (
     <ContentEditor<ServiceFormValues>
-      title={service ? t("editor.editService") : t("editor.newService")}
-      subtitle={service?.slug}
+      title={service ? (isRtl ? service.nameAr : service.nameEn) : t("editor.newService")}
       fallbackHref="/admin/services"
       role={role}
       record={service}
       register={register}
+      getValues={getValues}
       errors={formState.errors}
       isDirty={formState.isDirty}
       isSaving={save.isPending}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -79,6 +79,7 @@ export interface ArticleEditorProps {
 
 export function ArticleEditor({ role, article }: ArticleEditorProps) {
   const t = useTranslations("admin");
+  const isRtl = useLocale() === "ar";
   const router = useRouter();
   const errorMessage = useAdminErrorMessage();
   const schema = useArticleSchema();
@@ -128,12 +129,12 @@ export function ArticleEditor({ role, article }: ArticleEditorProps) {
 
   return (
     <ContentEditor<ArticleFormValues>
-      title={article ? t("editor.editArticle") : t("editor.newArticle")}
-      subtitle={article?.slug}
+      title={article ? (isRtl ? article.titleAr : article.titleEn) : t("editor.newArticle")}
       fallbackHref="/admin/articles"
       role={role}
       record={article}
       register={register}
+      getValues={getValues}
       errors={formState.errors}
       isDirty={formState.isDirty}
       isSaving={save.isPending}

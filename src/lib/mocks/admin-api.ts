@@ -19,14 +19,11 @@ import {
   type SafetyTestResult,
 } from "@/lib/admin/safety";
 import {
-  CONTENT_STATUSES,
   type AdminArticle,
   type AdminErrorCode,
   type AdminService,
   type AddStaffInput,
   type ArticleInput,
-  type ContentCounts,
-  type ContentFilters,
   type ContentStatus,
   type ServiceInput,
   type StaffEvent,
@@ -106,20 +103,8 @@ async function respond<T>(work: () => T): Promise<T> {
 type ContentRecord = AdminService | AdminArticle | SafetyRule;
 type CollectionKey = "services" | "articles" | "safetyRules";
 
-function matches(record: ContentRecord, search: string): boolean {
-  const haystack =
-    "nameEn" in record
-      ? [record.slug, record.nameEn, record.nameAr]
-      : [record.slug, record.titleEn, record.titleAr];
-  return haystack.some((value) => value.toLowerCase().includes(search));
-}
-
-function listCollection<T extends ContentRecord>(key: CollectionKey, filters: ContentFilters) {
-  const search = filters.search?.trim().toLowerCase() ?? "";
-  return (getDb()[key] as T[])
-    .filter((record) => !filters.status || filters.status === "all" || record.approvalStatus === filters.status)
-    .filter((record) => !search || matches(record, search))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+function listCollection<T extends ContentRecord>(key: CollectionKey): T[] {
+  return [...(getDb()[key] as T[])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 function findRecord<T extends ContentRecord>(key: CollectionKey, id: string): T {
@@ -214,29 +199,10 @@ function withContributor(record: ContentRecord, userId: string): string[] {
   return [...new Set([...record.contributors, userId])];
 }
 
-function countByStatus(records: ContentRecord[]): Record<ContentStatus, number> {
-  const counts = Object.fromEntries(CONTENT_STATUSES.map((status) => [status, 0])) as Record<
-    ContentStatus,
-    number
-  >;
-  records.forEach((record) => {
-    counts[record.approvalStatus] += 1;
-  });
-  return counts;
-}
-
-function fetchContentCounts(): Promise<ContentCounts> {
-  return respond(() => ({
-    services: countByStatus(getDb().services),
-    articles: countByStatus(getDb().articles),
-    safetyRules: countByStatus(getDb().safetyRules),
-  }));
-}
-
 // Services
 
-function fetchAdminServices(filters: ContentFilters = {}): Promise<AdminService[]> {
-  return respond(() => listCollection<AdminService>("services", filters));
+function fetchAdminServices(): Promise<AdminService[]> {
+  return respond(() => listCollection<AdminService>("services"));
 }
 
 function fetchAdminService(id: string): Promise<AdminService> {
@@ -261,8 +227,8 @@ function transitionAdminService(
 
 // Articles
 
-function fetchAdminArticles(filters: ContentFilters = {}): Promise<AdminArticle[]> {
-  return respond(() => listCollection<AdminArticle>("articles", filters));
+function fetchAdminArticles(): Promise<AdminArticle[]> {
+  return respond(() => listCollection<AdminArticle>("articles"));
 }
 
 function fetchAdminArticle(id: string): Promise<AdminArticle> {
@@ -364,7 +330,6 @@ function addStaff(input: AddStaffInput): Promise<StaffWithPassword> {
 }
 
 export const mockAdminApi: AdminApi = {
-  fetchContentCounts,
   fetchAdminServices,
   fetchAdminService,
   createAdminService,
@@ -375,8 +340,7 @@ export const mockAdminApi: AdminApi = {
   createAdminArticle,
   updateAdminArticle,
   transitionAdminArticle,
-  fetchSafetyRules: (filters = {}) =>
-    respond(() => listCollection<SafetyRule>("safetyRules", filters)),
+  fetchSafetyRules: () => respond(() => listCollection<SafetyRule>("safetyRules")),
   fetchSafetyRule: (id) => respond(() => findRecord<SafetyRule>("safetyRules", id)),
   createSafetyRule: (input) =>
     respond(() => createRecord<SafetyRule>("safetyRules", input, "rule")),

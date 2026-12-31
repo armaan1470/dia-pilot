@@ -437,12 +437,12 @@
     "copyright": "© {year} DiaPilot Healthcare"
   },
   "admin": {
-    "brandTag": "DIAPILOT ADMIN",
     "title": "Admin panel",
     "nav": {
-      "overview": "Overview",
-      "services": "Services",
-      "articles": "Articles",
+      "label": "Admin sections",
+      "home": "Home",
+      "content": "Content",
+      "analytics": "Analytics",
       "staff": "Staff"
     },
     "roles": {
@@ -456,12 +456,19 @@
       "approved": "Published",
       "retired": "Retired"
     },
-    "types": {
-      "service": "Service",
-      "article": "Article",
-      "safetyRule": "Safety rule"
+    "kinds": {
+      "services": "Services",
+      "articles": "Articles",
+      "safety": "Safety rules"
     },
-    "signedInAs": "{name} · {role}",
+    "types": {
+      "services": "Service",
+      "articles": "Article",
+      "safety": "Safety rule"
+    },
+    "signedInAs": "{name}, {role}",
+    "account": "Your account",
+    "close": "Close",
     "exit": "Back to app",
     "signOut": "Sign out",
     "login": {
@@ -476,30 +483,60 @@
       "reset": "Reset demo data",
       "resetDone": "Demo data reset"
     },
-    "overview": {
-      "services": "Services",
-      "articles": "Articles",
-      "waitingReview": "Waiting for review",
-      "waitingReviewEmpty": "Nothing is waiting for review.",
+    "home": {
+      "needsYou": "{count, plural, one {# item needs you} other {# items need you}}",
+      "toReview": "Ready for your review",
       "returned": "Returned with notes",
-      "viewAll": "View all",
-      "safetyRules": "Safety rules"
+      "draft": "Draft to finish",
+      "allDone": "Nothing needs you right now",
+      "allDoneHint": {
+        "admin": "Drafts and items a reviewer sends back show up here.",
+        "clinical_reviewer": "Items sent for review show up here."
+      },
+      "waiting": "Waiting for a reviewer ({count})",
+      "showAll": "Show all {count}",
+      "allContent": "All content",
+      "chatWeek": "Chat in the last 7 days",
+      "messages": "{count, plural, =0 {No messages} one {# message} other {# messages}}",
+      "highRisk": "{count, plural, =0 {None high-risk} other {# high-risk}}"
     },
     "list": {
-      "searchServices": "Search services",
-      "searchArticles": "Search articles",
-      "newService": "New service",
-      "newArticle": "New article",
+      "search": {
+        "services": "Search services",
+        "articles": "Search articles",
+        "safety": "Search safety rules"
+      },
+      "new": {
+        "services": "New service",
+        "articles": "New article",
+        "safety": "New safety rule"
+      },
       "empty": "Nothing here yet",
-      "emptyHint": "Try a different search or status.",
+      "emptyHint": "New items show up here.",
+      "noMatch": "No matches",
+      "noMatchHint": "Try another search or clear the filters.",
+      "clear": "Clear search and filters",
       "loadError": "Couldn't load content.",
       "retry": "Try again",
-      "updated": "Updated {date}",
-      "version": "v{version}",
-      "count": "{count, plural, one {# item} other {# items}}",
+      "count": "{count, plural, one {# result} other {# results}}",
       "live": "Older version live",
-      "searchSafetyRules": "Search safety rules",
-      "newSafetyRule": "New safety rule"
+      "returned": "Returned with notes",
+      "riskLevel": "{level} risk",
+      "sort": "Sort",
+      "sortAndFilter": "Sort and filter",
+      "sortBy": "Sort by",
+      "sorts": {
+        "recent": "Newest first",
+        "oldest": "Oldest first",
+        "title": "Name, A to Z",
+        "risk": "Highest risk"
+      },
+      "reset": "Reset",
+      "show": "{count, plural, one {Show # result} other {Show # results}}",
+      "pages": "Pages",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "range": "{from}–{to} of {total}"
     },
     "editor": {
       "newService": "New service",
@@ -520,23 +557,26 @@
       "reviewNote": "Reviewer note",
       "reviewedBy": "Reviewed {date}",
       "readOnly": {
-        "pending_approval": "In review. Content is locked until a reviewer approves it or returns it.",
-        "retired": "Retired. Kept for the record and hidden from the app.",
+        "pending_approval": "Content is locked until a reviewer approves it or returns it.",
+        "retired": "Kept for the record and hidden from the app.",
         "noPermission": "Your role can review this content but not edit it."
       },
       "meta": {
-        "status": "Status",
-        "version": "Version",
-        "updated": "Updated",
-        "published": "Published"
+        "status": "Status"
       },
       "live": {
-        "published": "Published. You can edit it: patients keep seeing this version until your changes are approved.",
+        "published": "You can edit it: patients keep seeing this version until your changes are approved.",
         "pendingChanges": "The last approved version is still live. These changes are hidden until approved."
       },
       "newSafetyRule": "New safety rule",
       "editSafetyRule": "Edit safety rule",
-      "ownWork": "You worked on this item, so another reviewer has to approve it."
+      "ownWork": "You worked on this item, so another reviewer has to approve it.",
+      "version": "Version {version}",
+      "updated": "Updated {date}",
+      "published": "Published {date}",
+      "missing": "Not filled in",
+      "notFoundHint": "Go back to the list and choose another.",
+      "backToList": "Back to the list"
     },
     "fields": {
       "slug": "Slug",
@@ -579,7 +619,8 @@
       "submit": "Submit for review",
       "approve": "Approve & publish",
       "return": "Return to draft",
-      "retire": "Retire"
+      "retire": "Retire",
+      "more": "More actions"
     },
     "confirm": {
       "cancel": "Cancel",
@@ -689,7 +730,6 @@
     },
     "analytics": {
       "title": "Analytics",
-      "entry": "Usage, high-risk chats and satisfaction",
       "period": "Period",
       "days": "{days} days",
       "users": "People",
@@ -717,14 +757,16 @@
       "cases": "Recent high-risk messages",
       "casesNote": "Names and message text are hidden to protect patients.",
       "casesEmpty": "No high-risk messages in this period.",
-      "noRule": "No rule"
+      "noRule": "No rule",
+      "breakdown": "Messages by"
     },
     "staff": {
       "title": "Staff",
-      "subtitle": "People who can use this panel",
+      "people": "People",
+      "search": "Search by name or email",
+      "access": "Access",
       "note": "Patients aren't listed here. Staff and patient accounts are separate, and one can't be turned into the other.",
       "you": "You",
-      "empty": "No staff yet.",
       "active": "Active",
       "removed": "Access removed",
       "temporary": "Hasn't signed in with a new password yet",

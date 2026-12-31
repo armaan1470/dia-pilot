@@ -27,7 +27,7 @@ export const EditorRouteState: React.FC<EditorRouteStateProps> = ({
   const errorMessage = useAdminErrorMessage();
 
   return (
-    <AdminScreen header={{ title, showBack: true, fallbackHref }}>
+    <AdminScreen header={{ title, backHref: fallbackHref }}>
       {isLoading ? (
         <div role="status" aria-busy="true" className="space-y-4">
           <LoadingSkeleton type="detailCard" count={3} />
@@ -35,9 +35,9 @@ export const EditorRouteState: React.FC<EditorRouteStateProps> = ({
       ) : (
         <EmptyState
           title={errorMessage(error)}
-          description={t("list.emptyHint")}
-          actionLabel={t("confirm.cancel")}
-          onAction={() => router.push(fallbackHref)}
+          description={t("editor.notFoundHint")}
+          actionLabel={t("editor.backToList")}
+          onAction={() => router.replace(fallbackHref)}
           showMascot={false}
           className="py-10"
         />

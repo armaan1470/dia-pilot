@@ -2,39 +2,53 @@
 
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { paginate } from "@/lib/admin/list-tools";
 import type { StaffEvent } from "@/lib/admin/types";
+import { PagedList } from "./list-panel";
 
-export const StaffHistory: React.FC<{ events: StaffEvent[] }> = ({ events }) => {
+export interface StaffHistoryProps {
+  events: StaffEvent[];
+  page: number;
+  onPageChange: (page: number) => void;
+}
+
+export const StaffHistory: React.FC<StaffHistoryProps> = ({ events, page, onPageChange }) => {
   const t = useTranslations("admin");
   const format = useFormatter();
 
   if (events.length === 0) {
-    return <p className="text-xs text-slate-400">{t("staff.history.empty")}</p>;
+    return <p className="text-sm text-slate-400">{t("staff.history.empty")}</p>;
   }
 
   const roleName = (role: StaffEvent["newRole"]) =>
     role ? t(`roles.${role}`) : t("staff.history.unknown");
 
   return (
-    <ol className="rounded-lg bg-brand-card border border-brand-border divide-y divide-brand-border">
-      {events.map((event) => (
-        <li key={event.id} className="p-3 space-y-0.5">
-          <p className="text-xs leading-relaxed text-white">
+    <PagedList
+      page={paginate(events, page)}
+      onPageChange={onPageChange}
+      getKey={(event) => event.id}
+      renderItem={(event) => (
+        <div className="px-4 py-3 space-y-0.5">
+          <p className="text-sm leading-relaxed text-white">
             {t(`staff.history.${event.action}`, {
               name: event.staffName ?? t("staff.history.unknown"),
               role: roleName(event.newRole),
               oldRole: roleName(event.oldRole),
             })}
           </p>
-          <p className="text-[11px] text-slate-400">
-            {format.dateTime(new Date(event.createdAt), { dateStyle: "medium", timeStyle: "short" })}
-            {" · "}
-            {event.actorName
-              ? t("staff.history.by", { name: event.actorName })
-              : t("staff.history.database")}
+          <p className="flex flex-wrap gap-x-3 text-xs text-slate-400">
+            <span>
+              {event.actorName
+                ? t("staff.history.by", { name: event.actorName })
+                : t("staff.history.database")}
+            </span>
+            <time dateTime={event.createdAt}>
+              {format.dateTime(new Date(event.createdAt), { dateStyle: "medium", timeStyle: "short" })}
+            </time>
           </p>
-        </li>
-      ))}
-    </ol>
+        </div>
+      )}
+    />
   );
 };

@@ -12,7 +12,7 @@ import { IconButton } from "@/components/buttons/icon-button";
 import { PrimaryButton } from "@/components/buttons/primary-button";
 import { PasswordInput } from "@/components/inputs/password-input";
 import { showToast } from "@/components/feedback/app-toaster";
-import { PageHeader } from "@/components/navigation/page-header";
+import { AdminHeader } from "@/components/admin/admin-header";
 import { adminQueryKeys } from "@/hooks/queries/use-admin";
 import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
 import { adminApi } from "@/lib/api/admin";
@@ -86,16 +86,14 @@ export const ChangePasswordScreen: React.FC = () => {
   ] as const;
 
   return (
-    <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white">
-      <PageHeader
-        brandTag={t("brandTag")}
-        theme="slate"
+    <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white rtl:font-cairo">
+      <AdminHeader
         title={t("changePassword.title")}
         subtitle={t("changePassword.subtitle")}
-        rightAction={
+        action={
           <IconButton
             icon={<LogOut className="w-4 h-4 rtl:-scale-x-100" />}
-            size="md"
+            variantStyle="solid"
             onClick={handleSignOut}
             aria-label={t("signOut")}
             title={t("signOut")}

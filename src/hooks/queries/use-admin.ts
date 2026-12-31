@@ -15,25 +15,26 @@ import type {
   AdminService,
   AddStaffInput,
   ArticleInput,
-  ContentCounts,
-  ContentFilters,
   ServiceInput,
   StaffEvent,
   StaffMember,
   StaffWithPassword,
   WorkflowAction,
 } from "@/lib/admin/types";
+import {
+  articleItem,
+  safetyRuleItem,
+  serviceItem,
+  type ContentItem,
+  type ContentKind,
+} from "@/lib/admin/content-items";
 import type { StaffRole } from "@/lib/auth/roles";
 
 export const adminQueryKeys = {
   all: ["admin"] as const,
-  counts: () => [...adminQueryKeys.all, "counts"] as const,
-  services: (filters: ContentFilters = {}) => [...adminQueryKeys.all, "services", filters] as const,
+  content: (kind: ContentKind) => [...adminQueryKeys.all, "content", kind] as const,
   service: (id: string) => [...adminQueryKeys.all, "service", id] as const,
-  articles: (filters: ContentFilters = {}) => [...adminQueryKeys.all, "articles", filters] as const,
   article: (id: string) => [...adminQueryKeys.all, "article", id] as const,
-  safetyRules: (filters: ContentFilters = {}) =>
-    [...adminQueryKeys.all, "safetyRules", filters] as const,
   safetyRule: (id: string) => [...adminQueryKeys.all, "safetyRule", id] as const,
   analytics: (days: number) => [...adminQueryKeys.all, "analytics", days] as const,
   highRisk: (days: number) => [...adminQueryKeys.all, "highRisk", days] as const,
@@ -47,21 +48,21 @@ function useInvalidateAdmin() {
   return () => queryClient.invalidateQueries({ queryKey: adminQueryKeys.all });
 }
 
-export function useContentCounts() {
-  return useQuery<ContentCounts, ApiError>({
-    queryKey: adminQueryKeys.counts(),
-    queryFn: adminApi.fetchContentCounts,
+const FETCH_CONTENT: Record<ContentKind, () => Promise<ContentItem[]>> = {
+  services: async () => (await adminApi.fetchAdminServices()).map(serviceItem),
+  articles: async () => (await adminApi.fetchAdminArticles()).map(articleItem),
+  safety: async () => (await adminApi.fetchSafetyRules()).map(safetyRuleItem),
+};
+
+/** Every item of one kind. The screens search, filter, sort and page it themselves. */
+export function useContentItems(kind: ContentKind) {
+  return useQuery<ContentItem[], ApiError>({
+    queryKey: adminQueryKeys.content(kind),
+    queryFn: FETCH_CONTENT[kind],
   });
 }
 
 // Services
-
-export function useAdminServices(filters: ContentFilters = {}) {
-  return useQuery<AdminService[], ApiError>({
-    queryKey: adminQueryKeys.services(filters),
-    queryFn: () => adminApi.fetchAdminServices(filters),
-  });
-}
 
 export function useAdminService(id: string) {
   return useQuery<AdminService, ApiError>({
@@ -90,13 +91,6 @@ export function useServiceTransition() {
 
 // Articles
 
-export function useAdminArticles(filters: ContentFilters = {}) {
-  return useQuery<AdminArticle[], ApiError>({
-    queryKey: adminQueryKeys.articles(filters),
-    queryFn: () => adminApi.fetchAdminArticles(filters),
-  });
-}
-
 export function useAdminArticle(id: string) {
   return useQuery<AdminArticle, ApiError>({
     queryKey: adminQueryKeys.article(id),
@@ -123,13 +117,6 @@ export function useArticleTransition() {
 }
 
 // Safety rules
-
-export function useSafetyRules(filters: ContentFilters = {}) {
-  return useQuery<SafetyRule[], ApiError>({
-    queryKey: adminQueryKeys.safetyRules(filters),
-    queryFn: () => adminApi.fetchSafetyRules(filters),
-  });
-}
 
 export function useSafetyRule(id: string) {
   return useQuery<SafetyRule, ApiError>({
