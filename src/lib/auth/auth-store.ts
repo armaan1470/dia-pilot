@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { isStaffRole, roleFromClaims } from "@/lib/auth/roles";
 import type { Profile, RegisterPatientInput } from "@/types/auth";
 
 interface AuthState {
@@ -14,6 +15,11 @@ interface AuthState {
 
   initialize: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  /** Signs in for the admin panel. Accounts without a staff role are signed out again. */
+  signInAsStaff: (
+    email: string,
+    password: string
+  ) => Promise<{ success: boolean; error?: string; notStaff?: boolean }>;
   signUp: (input: RegisterPatientInput) => Promise<{ success: boolean; error?: string }>;
   signInAsGuest: () => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
@@ -23,7 +29,7 @@ interface AuthState {
 const getErrorMessage = (err: unknown, fallback: string) =>
   err instanceof Error && err.message ? err.message : fallback;
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   profile: null,
   isLoading: true,
@@ -138,6 +144,27 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ isLoading: false, error: msg });
       return { success: false, error: msg };
     }
+  },
+
+  signInAsStaff: async (email, password) => {
+    const res = await get().signInWithEmail(email, password);
+    if (!res.success) return res;
+
+    const supabase = createClient();
+    try {
+      const { data, error } = await supabase.auth.getClaims();
+      if (error) throw error;
+      if (isStaffRole(roleFromClaims(data?.claims))) return { success: true };
+    } catch (err) {
+      await supabase.auth.signOut({ scope: "local" });
+      set({ user: null, profile: null, isGuest: false, isLoading: false });
+      return { success: false, error: getErrorMessage(err, "Failed to check the account role") };
+    }
+
+    // Local scope: a patient who lands here must not be signed out on their other devices.
+    await supabase.auth.signOut({ scope: "local" });
+    set({ user: null, profile: null, isGuest: false, isLoading: false });
+    return { success: false, notStaff: true };
   },
 
   signUp: async (input: RegisterPatientInput) => {

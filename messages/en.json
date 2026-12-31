@@ -465,6 +465,13 @@
     },
     "signedInAs": "{name} · {role}",
     "exit": "Back to app",
+    "viewApp": "View app",
+    "signOut": "Sign out",
+    "login": {
+      "title": "Admin sign in",
+      "subtitle": "For DiaPilot staff only",
+      "notStaff": "This account doesn't have admin access."
+    },
     "mock": {
       "title": "Mock session",
       "description": "Demo data saved in this browser only. Nothing is sent to the server.",

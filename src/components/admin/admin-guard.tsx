@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/routing";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
+import { ADMIN_LOGIN_PATH } from "@/lib/auth/roles";
 
 const subscribeNoop = () => () => {};
 
@@ -16,9 +17,13 @@ const subscribeNoop = () => () => {};
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   // Admin data and the mock session live in browser storage, so render on the client only.
   const isMounted = React.useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const { role, isLoading } = useAdminSession();
+  const pathname = usePathname();
+  const { role, userId, isLoading } = useAdminSession();
 
-  if (!isMounted || isLoading) {
+  if (pathname === ADMIN_LOGIN_PATH) return <>{children}</>;
+
+  // Signed out: AuthProvider is already redirecting to the staff login.
+  if (!isMounted || isLoading || !userId) {
     return (
       <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark px-5 pt-24" role="status" aria-busy="true">
         <LoadingSkeleton type="list" count={4} />

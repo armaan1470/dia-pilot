@@ -4,7 +4,7 @@ import * as React from "react";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { useLocale } from "next-intl";
-import { isAdminMockEnabled } from "@/lib/auth/roles";
+import { ADMIN_LOGIN_PATH, isAdminMockEnabled } from "@/lib/auth/roles";
 
 const PUBLIC_ROUTES = [
   "/",
@@ -40,6 +40,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Admin routes run their own role guard (AdminGuard); mock mode needs no session.
     if (isAdminRoute && isAdminMockEnabled()) return;
 
+    // The staff login handles its own redirect once the role is known.
+    if (pathname === ADMIN_LOGIN_PATH) return;
+
     // 1. If logged in as full patient and on an auth or onboarding page, replace to /chat
     if (user && !user.is_anonymous) {
       if (
@@ -66,9 +69,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // 3. If unauthenticated and on a protected internal route, redirect to /login
+    // 3. If unauthenticated and on a protected internal route, redirect to the matching login
     if (!user && !isPublicRoute && !isAuthRoute) {
-      router.replace("/login", { locale });
+      router.replace(isAdminRoute ? ADMIN_LOGIN_PATH : "/login", { locale });
       return;
     }
   }, [user, isLoading, pathname, router, locale]);

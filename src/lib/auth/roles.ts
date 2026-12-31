@@ -9,6 +9,9 @@ export const STAFF_ROLES: readonly StaffRole[] = ["admin", "clinical_reviewer"];
 
 const APP_ROLES: readonly AppRole[] = ["guest", "patient", "clinical_reviewer", "admin"];
 
+/** Staff sign-in page. It sits under /admin but must stay reachable without a staff session. */
+export const ADMIN_LOGIN_PATH = "/admin/login";
+
 export function isStaffRole(role: AppRole | null | undefined): role is StaffRole {
   return role === "admin" || role === "clinical_reviewer";
 }

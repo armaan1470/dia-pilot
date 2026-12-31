@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
-import { isAdminMockEnabled, isStaffRole, roleFromClaims } from "@/lib/auth/roles";
+import { ADMIN_LOGIN_PATH, isAdminMockEnabled, isStaffRole, roleFromClaims } from "@/lib/auth/roles";
 
 // Routes accessible by anyone without authentication
 const PUBLIC_ROUTES = [
@@ -75,9 +75,13 @@ export async function updateSession(request: NextRequest, response?: NextRespons
   // this guard is a convenience. Mock mode (dev) skips it and uses mock staff users.
   if (pathWithoutLocale === "/admin" || pathWithoutLocale.startsWith("/admin/")) {
     if (isAdminMockEnabled()) return supabaseResponse;
-    if (!user) return createRedirect("/login");
+    const isAdminLogin = pathWithoutLocale === ADMIN_LOGIN_PATH;
+    if (!user) return isAdminLogin ? supabaseResponse : createRedirect(ADMIN_LOGIN_PATH);
     const { data } = await supabase.auth.getClaims();
-    return isStaffRole(roleFromClaims(data?.claims)) ? supabaseResponse : createRedirect("/chat");
+    const isStaff = isStaffRole(roleFromClaims(data?.claims));
+    // Patients and guests may open the staff login to switch to a staff account.
+    if (isAdminLogin) return isStaff ? createRedirect("/admin") : supabaseResponse;
+    return isStaff ? supabaseResponse : createRedirect("/chat");
   }
 
   // CASE 1: User is an authenticated patient (full account)

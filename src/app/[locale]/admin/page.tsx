@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { BarChart3, ChevronRight, LogOut } from "lucide-react";
+import { BarChart3, ChevronRight, LogOut, Smartphone } from "lucide-react";
 import { Link, useRouter } from "@/i18n/routing";
 import { IconButton } from "@/components/buttons/icon-button";
+import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/navigation/section-header";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
@@ -19,6 +21,8 @@ import {
   useSafetyRules,
 } from "@/hooks/queries/use-admin";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
+import { useAuthStore } from "@/lib/auth/auth-store";
+import { ADMIN_LOGIN_PATH } from "@/lib/auth/roles";
 
 const PENDING = { status: "pending_approval" } as const;
 
@@ -27,6 +31,8 @@ export default function AdminOverviewScreen() {
   const router = useRouter();
   const isRtl = useLocale() === "ar";
   const session = useAdminSession();
+  const signOut = useAuthStore((state) => state.signOut);
+  const queryClient = useQueryClient();
   const counts = useContentCounts();
   const pendingServices = useAdminServices(PENDING);
   const pendingArticles = useAdminArticles(PENDING);
@@ -39,6 +45,13 @@ export default function AdminOverviewScreen() {
     pendingServices.refetch();
     pendingArticles.refetch();
     pendingRules.refetch();
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    // Don't leave admin data in memory for the next person on this device.
+    queryClient.clear();
+    router.replace(ADMIN_LOGIN_PATH);
   };
 
   const isPendingLoading =
@@ -87,13 +100,22 @@ export default function AdminOverviewScreen() {
           ? t("signedInAs", { name: session.fullName, role: t(`roles.${session.role}`) })
           : undefined,
         rightAction: (
-          <IconButton
-            icon={<LogOut className="w-4 h-4 rtl:-scale-x-100" />}
-            size="md"
-            onClick={() => router.push("/profile")}
-            aria-label={t("exit")}
-            title={t("exit")}
-          />
+          <>
+            <Button
+              onClick={() => router.push("/chat")}
+              className="h-11 rounded-full px-4 gap-1.5 text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer"
+            >
+              <Smartphone className="w-4 h-4" />
+              {t("viewApp")}
+            </Button>
+            <IconButton
+              icon={<LogOut className="w-4 h-4 rtl:-scale-x-100" />}
+              size="md"
+              onClick={handleSignOut}
+              aria-label={t("signOut")}
+              title={t("signOut")}
+            />
+          </>
         ),
       }}
     >
