@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { History } from "lucide-react";
 import { paginate } from "@/lib/admin/list-tools";
 import type { StaffEvent } from "@/lib/admin/types";
 import { PagedList } from "./list-panel";
+import { StateMessage } from "./state-message";
 
 export interface StaffHistoryProps {
   events: StaffEvent[];
@@ -17,7 +19,13 @@ export const StaffHistory: React.FC<StaffHistoryProps> = ({ events, page, onPage
   const format = useFormatter();
 
   if (events.length === 0) {
-    return <p className="text-sm text-slate-400">{t("staff.history.empty")}</p>;
+    return (
+      <StateMessage
+        icon={History}
+        title={t("staff.history.empty")}
+        description={t("staff.history.emptyHint")}
+      />
+    );
   }
 
   const roleName = (role: StaffEvent["newRole"]) =>

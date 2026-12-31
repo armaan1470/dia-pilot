@@ -25,6 +25,17 @@ export function paginate<T>(all: T[], requested: number): Page<T> {
   };
 }
 
+/**
+ * What a pager shows: every page when there are few, otherwise the first, the last and the ones
+ * around the current page, with null for a gap. Always five slots, so buttons stay in place.
+ */
+export function pageSlots(current: number, pageCount: number): (number | null)[] {
+  if (pageCount <= 5) return Array.from({ length: pageCount }, (_, index) => index + 1);
+  if (current <= 3) return [1, 2, 3, null, pageCount];
+  if (current >= pageCount - 2) return [1, null, pageCount - 2, pageCount - 1, pageCount];
+  return [1, null, current, null, pageCount];
+}
+
 /** Ignores case, Arabic vowel marks, and letters that are often typed in more than one way. */
 function normalize(text: string): string {
   return text

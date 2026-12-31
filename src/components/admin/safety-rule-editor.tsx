@@ -279,7 +279,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase px-1">{label}</p>
+      <p className="text-xs font-semibold text-slate-400 px-1">{label}</p>
       {children}
       {error ? (
         <p role="alert" className="text-xs text-rose-400 font-medium px-1">{error}</p>

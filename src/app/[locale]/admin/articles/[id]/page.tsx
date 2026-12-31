@@ -17,12 +17,7 @@ export default function AdminArticleEditScreen() {
   if (!role) return null;
   if (!article.data) {
     return (
-      <EditorRouteState
-        title={t("editArticle")}
-        fallbackHref="/admin/articles"
-        isLoading={article.isLoading}
-        error={article.error}
-      />
+      <EditorRouteState title={t("editArticle")} backHref="/admin/articles" query={article} />
     );
   }
 

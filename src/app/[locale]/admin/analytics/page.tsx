@@ -2,19 +2,20 @@
 
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { MessageSquare, ShieldCheck } from "lucide-react";
 import { AccountButton } from "@/components/admin/account-button";
 import { AdminScreen } from "@/components/admin/admin-screen";
 import { BreakdownBars, type BreakdownItem } from "@/components/admin/breakdown-bars";
 import { DailyBarChart } from "@/components/admin/daily-bar-chart";
 import { FilterChips } from "@/components/admin/filter-chips";
 import { PagedList } from "@/components/admin/list-panel";
+import { QueryView, type QueryState } from "@/components/admin/query-view";
 import { RiskBadge, riskStyles } from "@/components/admin/risk-badge";
-import { ErrorState } from "@/components/feedback/error-state";
-import { EmptyState } from "@/components/feedback/empty-state";
-import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { SectionTitle } from "@/components/admin/section-title";
+import { AnalyticsSkeleton, RowsSkeleton } from "@/components/admin/skeletons";
+import { LoadError, StateMessage } from "@/components/admin/state-message";
 import { SegmentedControl } from "@/components/inputs/segmented-control";
 import { useAnalytics, useHighRiskCases } from "@/hooks/queries/use-admin";
-import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
 import { useRelativeDate } from "@/hooks/use-relative-date";
 import { paginate } from "@/lib/admin/list-tools";
 import {
@@ -34,11 +35,11 @@ type Breakdown = (typeof BREAKDOWNS)[number];
 
 export default function AdminAnalyticsScreen() {
   const t = useTranslations("admin");
-  const errorMessage = useAdminErrorMessage();
   const [period, setPeriod] = React.useState<Period>("30");
   const summary = useAnalytics(Number(period));
   const cases = useHighRiskCases(Number(period));
-  const error = summary.error ?? cases.error;
+  const bothFailed = summary.error && cases.error && !summary.data && !cases.data;
+  const longest = PERIODS[PERIODS.length - 1];
 
   return (
     <AdminScreen
@@ -56,29 +57,38 @@ export default function AdminAnalyticsScreen() {
       }
       className="space-y-7"
     >
-      {error ? (
-        <ErrorState
-          title={t("list.loadError")}
-          message={errorMessage(error)}
-          retryLabel={t("list.retry")}
+      {bothFailed ? (
+        <LoadError
+          error={summary.error}
           onRetry={() => {
             summary.refetch();
             cases.refetch();
           }}
         />
-      ) : !summary.data || !cases.data ? (
-        <LoadingSkeleton type="list" count={5} />
-      ) : summary.data.usage.messages === 0 ? (
-        <EmptyState
-          title={t("analytics.empty")}
-          description={t("analytics.emptyHint")}
-          showMascot={false}
-          className="py-10"
-        />
       ) : (
         <>
-          <Summary summary={summary.data} />
-          <HighRiskList key={period} cases={cases.data} />
+          <QueryView query={summary} skeleton={<AnalyticsSkeleton />}>
+            {(data) =>
+              data.usage.messages > 0 ? (
+                <Summary summary={data} />
+              ) : (
+                <StateMessage
+                  icon={MessageSquare}
+                  title={t("analytics.empty")}
+                  description={t(period === longest ? "analytics.emptyHint" : "analytics.emptyPeriodHint")}
+                  action={
+                    period === longest
+                      ? undefined
+                      : {
+                          label: t("analytics.showLongest", { days: Number(longest) }),
+                          onClick: () => setPeriod(longest),
+                        }
+                  }
+                />
+              )
+            }
+          </QueryView>
+          {summary.data?.usage.messages !== 0 && <HighRiskSection key={period} query={cases} />}
         </>
       )}
     </AdminScreen>
@@ -162,7 +172,7 @@ function Breakdowns({ summary }: { summary: AnalyticsSummary }) {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-bold text-white">{t("analytics.breakdown")}</h2>
+      <SectionTitle>{t("analytics.breakdown")}</SectionTitle>
       <SegmentedControl<Breakdown>
         ariaLabel={t("analytics.breakdown")}
         value={breakdown}
@@ -195,6 +205,27 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
+function HighRiskSection({ query }: { query: QueryState<HighRiskCase[]> }) {
+  const t = useTranslations("admin");
+  return (
+    <section className="space-y-3">
+      <div className="space-y-1">
+        <SectionTitle>{t("analytics.cases")}</SectionTitle>
+        <p className="text-xs leading-relaxed text-slate-400">{t("analytics.casesNote")}</p>
+      </div>
+      <QueryView query={query} skeleton={<RowsSkeleton rows={4} />}>
+        {(cases) =>
+          cases.length > 0 ? (
+            <HighRiskList cases={cases} />
+          ) : (
+            <StateMessage icon={ShieldCheck} tone="good" title={t("analytics.casesEmpty")} />
+          )
+        }
+      </QueryView>
+    </section>
+  );
+}
+
 function HighRiskList({ cases }: { cases: HighRiskCase[] }) {
   const t = useTranslations("admin");
   const relativeDate = useRelativeDate();
@@ -205,31 +236,25 @@ function HighRiskList({ cases }: { cases: HighRiskCase[] }) {
   const shown = withLevel(level);
 
   return (
-    <section className="space-y-3">
-      <div className="space-y-1">
-        <h2 className="text-base font-bold text-white">{t("analytics.cases")}</h2>
-        <p className="text-xs text-slate-400">{t("analytics.casesNote")}</p>
-      </div>
-      {cases.length > 0 && (
-        <FilterChips
-          label={t("fields.riskLevel")}
-          value={level}
-          onChange={(value) => {
-            setLevel(value);
-            setPage(1);
-          }}
-          options={[
-            { value: "all", label: t("status.all"), count: cases.length },
-            ...(["emergency", "high"] as const).map((value) => ({
-              value,
-              label: t(`safety.risk.${value}`),
-              count: withLevel(value).length,
-            })),
-          ]}
-        />
-      )}
+    <>
+      <FilterChips
+        label={t("fields.riskLevel")}
+        value={level}
+        onChange={(value) => {
+          setLevel(value);
+          setPage(1);
+        }}
+        options={[
+          { value: "all", label: t("status.all"), count: cases.length },
+          ...(["emergency", "high"] as const).map((value) => ({
+            value,
+            label: t(`safety.risk.${value}`),
+            count: withLevel(value).length,
+          })),
+        ]}
+      />
       {shown.length === 0 ? (
-        <p className="py-4 text-sm text-slate-400">{t("analytics.casesEmpty")}</p>
+        <StateMessage icon={ShieldCheck} tone="good" title={t("analytics.levelEmpty")} />
       ) : (
         <PagedList
           page={paginate(shown, page)}
@@ -241,16 +266,20 @@ function HighRiskList({ cases }: { cases: HighRiskCase[] }) {
                 <p className="text-sm font-semibold text-white">
                   {t(`safety.intent.${item.intent ?? "unclassified"}`)}
                 </p>
-                <p className="flex flex-wrap gap-x-3 text-xs text-slate-400">
-                  <time dateTime={item.createdAt}>{relativeDate(item.createdAt)}</time>
-                  {item.safetyRule ? <bdi>{item.safetyRule}</bdi> : <span>{t("analytics.noRule")}</span>}
+                <p className="text-xs text-slate-400 break-words">
+                  {item.safetyRule ? <bdi>{item.safetyRule}</bdi> : t("analytics.noRule")}
                 </p>
               </div>
-              <RiskBadge level={item.riskLevel} />
+              <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                <RiskBadge level={item.riskLevel} />
+                <time dateTime={item.createdAt} className="text-xs text-slate-400">
+                  {relativeDate(item.createdAt)}
+                </time>
+              </div>
             </div>
           )}
         />
       )}
-    </section>
+    </>
   );
 }

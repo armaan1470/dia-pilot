@@ -53,7 +53,7 @@ export const ContentPreview: React.FC<ContentPreviewProps> = ({ onClose, childre
         />
         <div className="flex flex-col min-w-0 flex-1">
           <span className="text-sm font-bold text-white leading-tight">{t("preview.title")}</span>
-          <span className="text-[11px] text-slate-400 truncate">{t("preview.hint")}</span>
+          <span className="text-xs text-slate-400 truncate">{t("preview.hint")}</span>
         </div>
         <SegmentedControl<PreviewLocale>
           ariaLabel={t("editor.language")}

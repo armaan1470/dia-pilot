@@ -48,14 +48,14 @@ export const DailyBarChart: React.FC<{ daily: AnalyticsSummary["daily"] }> = ({ 
           </div>
         ))}
       </div>
-      <div aria-hidden className="flex justify-between text-[11px] text-slate-400">
+      <div aria-hidden className="flex justify-between text-xs text-slate-400">
         <span>{formatDay(daily[0].date)}</span>
         <span>{formatDay(daily[daily.length - 1].date)}</span>
       </div>
       <details className="text-xs text-slate-300">
-        <summary className="cursor-pointer text-cyan-400 font-semibold">{t("table")}</summary>
+        <summary className="cursor-pointer text-brand-teal font-semibold">{t("table")}</summary>
         <div className="max-h-60 overflow-y-auto mt-2">
-          <table className="w-full tabular-nums">
+          <table className="w-full">
             <thead className="text-slate-400">
               <tr>
                 <th scope="col" className="text-start font-semibold py-1">{t("date")}</th>

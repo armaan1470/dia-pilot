@@ -7,6 +7,8 @@ import { useAdminSession } from "@/lib/admin/use-admin-session";
 import { workQueue, type ContentItem } from "@/lib/admin/content-items";
 import { ContentRow } from "./content-row";
 import { ListPanel } from "./list-panel";
+import { SectionTitle } from "./section-title";
+import { StateMessage } from "./state-message";
 
 const VISIBLE = 3;
 
@@ -32,18 +34,17 @@ export const WorkQueue: React.FC<{ items: ContentItem[] }> = ({ items }) => {
           <QueueList items={mine} note={reason} />
         </section>
       ) : (
-        <section className="flex items-start gap-3 py-2">
-          <CircleCheck aria-hidden className="w-6 h-6 text-emerald-400 flex-shrink-0" />
-          <div className="space-y-0.5">
-            <h2 className="text-lg font-bold text-white leading-tight">{t("allDone")}</h2>
-            <p className="text-sm text-slate-400">{t(`allDoneHint.${role}`)}</p>
-          </div>
-        </section>
+        <StateMessage
+          icon={CircleCheck}
+          tone="good"
+          title={t("allDone")}
+          description={t(`allDoneHint.${role}`)}
+        />
       )}
 
       {waiting.length > 0 && (
         <section className="space-y-2.5">
-          <h2 className="text-base font-bold text-white">{t("waiting", { count: waiting.length })}</h2>
+          <SectionTitle count={waiting.length}>{t("waiting")}</SectionTitle>
           <QueueList items={waiting} />
         </section>
       )}

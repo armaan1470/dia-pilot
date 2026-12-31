@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { showToast } from "@/components/feedback/app-toaster";
 import { EmptyState } from "@/components/feedback/empty-state";
-import { ErrorState } from "@/components/feedback/error-state";
-import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
 import { ChangePasswordScreen } from "@/components/admin/change-password-screen";
+import { LoadingRegion } from "@/components/admin/query-view";
+import { Bone, RowsSkeleton } from "@/components/admin/skeletons";
+import { LoadError } from "@/components/admin/state-message";
 import { adminQueryKeys } from "@/hooks/queries/use-admin";
 import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
@@ -28,7 +29,6 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
   // Admin data and the mock session live in browser storage, so render on the client only.
   const isMounted = React.useSyncExternalStore(subscribeNoop, () => true, () => false);
   const pathname = usePathname();
-  const t = useTranslations("admin");
   const queryClient = useQueryClient();
   const errorMessage = useAdminErrorMessage();
   const { role, userId, isLoading, error, mustChangePassword } = useAdminSession();
@@ -44,11 +44,9 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
   // A failed background refresh keeps the last known role.
   if (error && !role) {
     return (
-      <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark px-5 pt-24">
-        <ErrorState
-          title={t("list.loadError")}
-          message={errorMessage(error)}
-          retryLabel={t("list.retry")}
+      <div className="flex flex-col justify-center min-h-[100dvh] bg-brand-dark px-5 rtl:font-cairo">
+        <LoadError
+          error={error}
           onRetry={() => queryClient.refetchQueries({ queryKey: adminQueryKeys.me(userId) })}
         />
       </div>
@@ -62,8 +60,14 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
 function Loading() {
   return (
-    <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark px-5 pt-24" role="status" aria-busy="true">
-      <LoadingSkeleton type="list" count={4} />
+    <div className="min-h-[100dvh] bg-brand-dark px-5 pt-5">
+      <LoadingRegion>
+        <div className="flex items-center justify-between pb-8">
+          <Bone className="h-6 w-36" />
+          <Bone className="w-11 h-11 rounded-full" />
+        </div>
+        <RowsSkeleton />
+      </LoadingRegion>
     </div>
   );
 }

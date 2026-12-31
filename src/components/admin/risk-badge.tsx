@@ -18,7 +18,7 @@ export const RiskBadge: React.FC<{ level: RiskLevel }> = ({ level }) => {
   return (
     <Badge
       className={cn(
-        "border text-[11px] font-semibold px-2.5 py-0.5 rounded-full",
+        "border text-xs font-semibold px-2.5 py-0.5 rounded-full",
         riskStyles[level].badge,
       )}
     >

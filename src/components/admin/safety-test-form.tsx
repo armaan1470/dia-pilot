@@ -4,7 +4,6 @@ import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PrimaryButton } from "@/components/buttons/primary-button";
 import { TextAreaInput } from "@/components/inputs/text-area-input";
-import { showToast } from "@/components/feedback/app-toaster";
 import { useTestSafetyMessage } from "@/hooks/queries/use-admin";
 import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
 import type { SafetyTestResult } from "@/lib/admin/safety";
@@ -21,10 +20,7 @@ export const SafetyTestForm: React.FC = () => {
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!message.trim()) return;
-    test.mutate(
-      { message: message.trim(), includeDrafts },
-      { onError: (error) => showToast(errorMessage(error), "error") },
-    );
+    test.mutate({ message: message.trim(), includeDrafts });
   };
 
   return (
@@ -50,14 +46,17 @@ export const SafetyTestForm: React.FC = () => {
             setIncludeDrafts(event.target.checked);
             test.reset();
           }}
-          className="size-5 accent-brand-teal"
+          className="size-5 accent-brand-teal [color-scheme:dark]"
         />
         {t("includeDrafts")}
       </label>
       <PrimaryButton type="submit" isLoading={test.isPending} disabled={!message.trim()}>
         {t("run")}
       </PrimaryButton>
-      <div aria-live="polite">{test.data && <TestResult result={test.data} />}</div>
+      <div aria-live="polite">
+        {test.error && <p className="text-sm text-rose-300">{errorMessage(test.error)}</p>}
+        {test.data && <TestResult result={test.data} />}
+      </div>
     </form>
   );
 };

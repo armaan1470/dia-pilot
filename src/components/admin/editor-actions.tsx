@@ -25,6 +25,8 @@ export interface EditorActionsProps {
   /** Resolves when the transition succeeded; the dialog closes then. */
   onAction: (action: WorkflowAction, note: string) => Promise<unknown>;
   isActionPending: boolean;
+  /** Something that stops saving, shown above the buttons. */
+  warning?: React.ReactNode;
 }
 
 /**
@@ -40,6 +42,7 @@ export const EditorActions: React.FC<EditorActionsProps> = ({
   onSave,
   onAction,
   isActionPending,
+  warning,
 }) => {
   const t = useTranslations("admin");
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -68,9 +71,10 @@ export const EditorActions: React.FC<EditorActionsProps> = ({
   return (
     <>
       <AdminActionBar>
-        {state && isDirty && (
-          <p className="text-xs text-amber-200 text-center">{t("editor.unsaved")}</p>
-        )}
+        {warning ||
+          (state && isDirty && (
+            <p className="text-xs text-amber-200 text-center">{t("editor.unsaved")}</p>
+          ))}
         <div className="flex gap-2.5">
           {canRetire && (
             <IconButton
@@ -84,7 +88,7 @@ export const EditorActions: React.FC<EditorActionsProps> = ({
           {canReturn && (
             <SecondaryButton
               type="button"
-              className="flex-1 w-auto min-w-0 px-3"
+              className="flex-auto w-auto min-w-0 px-2"
               onClick={() => setConfirming("return")}
             >
               {t("actions.return")}
@@ -93,7 +97,7 @@ export const EditorActions: React.FC<EditorActionsProps> = ({
           {nextStep ? (
             <PrimaryButton
               type="button"
-              className="flex-1 w-auto min-w-0 px-3"
+              className="flex-auto w-auto min-w-0 px-2"
               onClick={() => setConfirming(nextStep)}
             >
               {t(`actions.${nextStep}`)}
@@ -102,7 +106,7 @@ export const EditorActions: React.FC<EditorActionsProps> = ({
             isEditable && (
               <PrimaryButton
                 type="button"
-                className="flex-1 w-auto min-w-0 px-3"
+                className="flex-auto w-auto min-w-0 px-2"
                 isLoading={isSaving}
                 disabled={Boolean(state) && !isDirty}
                 onClick={onSave}

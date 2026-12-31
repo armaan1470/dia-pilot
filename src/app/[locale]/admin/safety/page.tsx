@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
 import { AdminSheet } from "@/components/admin/admin-sheet";
 import { ContentListScreen } from "@/components/admin/content-list-screen";
+import { HeaderButton } from "@/components/admin/header-button";
 import { SafetyTestForm } from "@/components/admin/safety-test-form";
 
 export default function AdminSafetyRulesScreen() {
@@ -16,15 +16,7 @@ export default function AdminSafetyRulesScreen() {
       <ContentListScreen
         kind="safety"
         footnote={t("builtInNote")}
-        headerAction={
-          <Button
-            type="button"
-            onClick={() => setIsTesting(true)}
-            className="h-11 rounded-full px-3 text-xs font-semibold bg-brand-card hover:bg-brand-card-light text-white border border-brand-border cursor-pointer"
-          >
-            {t("test.title")}
-          </Button>
-        }
+        headerAction={<HeaderButton label={t("test.title")} onClick={() => setIsTesting(true)} />}
       />
       <AdminSheet
         open={isTesting}

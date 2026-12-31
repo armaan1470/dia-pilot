@@ -10,6 +10,8 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { cn } from "@/lib/utils";
+import { ADMIN_FORM_CLASS } from "./admin-screen";
 
 export interface AdminSheetProps {
   open: boolean;
@@ -33,7 +35,12 @@ export const AdminSheet: React.FC<AdminSheetProps> = ({
   const t = useTranslations("admin");
   return (
     <Drawer open={open} onOpenChange={(next) => !next && onClose()} showSwipeHandle>
-      <DrawerContent className="bg-brand-card border-brand-border text-white rtl:font-cairo [--drawer-bleed-background:var(--color-brand-card)]">
+      <DrawerContent
+        className={cn(
+          "bg-brand-card border-brand-border text-white rtl:font-cairo [--drawer-bleed-background:var(--color-brand-card)]",
+          ADMIN_FORM_CLASS,
+        )}
+      >
         <div className="flex items-start gap-3 px-5 pt-2 pb-3">
           <div className="flex-1 min-w-0 pt-1">
             <DrawerTitle className="text-base font-bold text-white rtl:font-cairo">{title}</DrawerTitle>

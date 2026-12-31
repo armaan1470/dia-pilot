@@ -17,12 +17,7 @@ export default function AdminSafetyRuleEditScreen() {
   if (!role) return null;
   if (!rule.data) {
     return (
-      <EditorRouteState
-        title={t("editSafetyRule")}
-        fallbackHref="/admin/safety"
-        isLoading={rule.isLoading}
-        error={rule.error}
-      />
+      <EditorRouteState title={t("editSafetyRule")} backHref="/admin/safety" query={rule} />
     );
   }
 

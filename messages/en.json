@@ -493,12 +493,13 @@
         "admin": "Drafts and items a reviewer sends back show up here.",
         "clinical_reviewer": "Items sent for review show up here."
       },
-      "waiting": "Waiting for a reviewer ({count})",
+      "waiting": "Waiting for a reviewer",
       "showAll": "Show all {count}",
       "allContent": "All content",
       "chatWeek": "Chat in the last 7 days",
       "messages": "{count, plural, =0 {No messages} one {# message} other {# messages}}",
-      "highRisk": "{count, plural, =0 {None high-risk} other {# high-risk}}"
+      "highRisk": "{count, plural, =0 {None high-risk} other {# high-risk}}",
+      "noMessagesHint": "Patient chats show up here"
     },
     "list": {
       "search": {
@@ -511,13 +512,6 @@
         "articles": "New article",
         "safety": "New safety rule"
       },
-      "empty": "Nothing here yet",
-      "emptyHint": "New items show up here.",
-      "noMatch": "No matches",
-      "noMatchHint": "Try another search or clear the filters.",
-      "clear": "Clear search and filters",
-      "loadError": "Couldn't load content.",
-      "retry": "Try again",
       "count": "{count, plural, one {# result} other {# results}}",
       "live": "Older version live",
       "returned": "Returned with notes",
@@ -536,7 +530,25 @@
       "pages": "Pages",
       "previousPage": "Previous page",
       "nextPage": "Next page",
-      "range": "{from}–{to} of {total}"
+      "range": "Showing {from, number}–{to, number} of {total, number}",
+      "goToPage": "Page {page}"
+    },
+    "states": {
+      "loading": "Loading",
+      "loadError": "Couldn't load this",
+      "retry": "Try again",
+      "stale": "Couldn't refresh, so this may be out of date.",
+      "none": {
+        "services": "No services yet",
+        "articles": "No articles yet",
+        "safety": "No safety rules yet"
+      },
+      "createHint": "Create the first one. Patients see it after a reviewer approves it.",
+      "waitHint": "They show up here once an admin creates them.",
+      "noResults": "No results",
+      "noResultsFor": "No results for “{term}”",
+      "noResultsHint": "Try other words, or clear the search and filters.",
+      "clear": "Clear search and filters"
     },
     "editor": {
       "newService": "New service",
@@ -553,7 +565,7 @@
       "saved": "Draft saved",
       "created": "Draft created",
       "unsaved": "Save your changes before changing the status.",
-      "notFound": "This item doesn't exist or was removed.",
+      "notFound": "This item doesn't exist or was removed",
       "reviewNote": "Reviewer note",
       "reviewedBy": "Reviewed {date}",
       "readOnly": {
@@ -575,8 +587,12 @@
       "updated": "Updated {date}",
       "published": "Published {date}",
       "missing": "Not filled in",
-      "notFoundHint": "Go back to the list and choose another.",
-      "backToList": "Back to the list"
+      "notFoundHint": "Someone may have changed it since you opened the list.",
+      "backToList": "Back to the list",
+      "fix": {
+        "ar": "Fix the Arabic fields",
+        "en": "Fix the English fields"
+      }
     },
     "fields": {
       "slug": "Slug",
@@ -752,13 +768,16 @@
         "mixed": "Mixed",
         "unknown": "Unknown"
       },
-      "empty": "No messages in this period.",
-      "emptyHint": "Choose a longer period.",
+      "empty": "No messages in this period",
+      "emptyHint": "Numbers show up here once patients use the chat.",
       "cases": "Recent high-risk messages",
       "casesNote": "Names and message text are hidden to protect patients.",
-      "casesEmpty": "No high-risk messages in this period.",
+      "casesEmpty": "No high-risk messages in this period",
       "noRule": "No rule",
-      "breakdown": "Messages by"
+      "breakdown": "Messages by",
+      "emptyPeriodHint": "Look further back to see earlier messages.",
+      "showLongest": "Show {days} days",
+      "levelEmpty": "No messages at this risk level"
     },
     "staff": {
       "title": "Staff",
@@ -806,7 +825,7 @@
       },
       "history": {
         "title": "History",
-        "empty": "No changes yet.",
+        "empty": "No changes yet",
         "by": "By {name}",
         "database": "Made directly in the database",
         "unknown": "Unknown",
@@ -815,7 +834,8 @@
         "password_reset": "{name} got a new password",
         "removed": "{name}'s access was removed",
         "restored": "{name}'s access was restored as {role}",
-        "deleted": "{name}'s account was deleted"
+        "deleted": "{name}'s account was deleted",
+        "emptyHint": "Adding, changing or removing staff is recorded here."
       }
     },
     "changePassword": {

@@ -2,10 +2,7 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronRight } from "lucide-react";
-import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
-import { EmptyState } from "@/components/feedback/empty-state";
-import { ErrorState } from "@/components/feedback/error-state";
+import { ChevronRight, Lock } from "lucide-react";
 import { showToast } from "@/components/feedback/app-toaster";
 import { SegmentedControl } from "@/components/inputs/segmented-control";
 import { AccountButton } from "@/components/admin/account-button";
@@ -15,8 +12,12 @@ import { ConfirmActionDialog } from "@/components/admin/confirm-action-dialog";
 import { ListControls } from "@/components/admin/list-controls";
 import { PagedList } from "@/components/admin/list-panel";
 import { ManageStaffDialog } from "@/components/admin/manage-staff-dialog";
+import { NoResults } from "@/components/admin/no-results";
+import { QueryView } from "@/components/admin/query-view";
+import { RowsSkeleton } from "@/components/admin/skeletons";
 import { StaffAvatar } from "@/components/admin/staff-avatar";
 import { StaffHistory } from "@/components/admin/staff-history";
+import { StateMessage } from "@/components/admin/state-message";
 import { TemporaryPasswordDialog } from "@/components/admin/temporary-password-dialog";
 import {
   useAddStaff,
@@ -64,11 +65,10 @@ export default function AdminStaffScreen() {
   if (!canManage) {
     return (
       <AdminScreen header={{ title: t("staff.title"), action: <AccountButton /> }}>
-        <EmptyState
+        <StateMessage
+          icon={Lock}
           title={t("noAccess.adminOnlyTitle")}
           description={t("noAccess.adminOnlyDescription")}
-          showMascot={false}
-          className="py-10"
         />
       </AdminScreen>
     );
@@ -124,91 +124,73 @@ export default function AdminStaffScreen() {
       }
     >
       {values.view === "history" ? (
-        history.data ? (
-          <StaffHistory events={history.data} page={page} onPageChange={setPage} />
-        ) : history.isError ? (
-          <ErrorState
-            title={t("list.loadError")}
-            message={errorMessage(history.error)}
-            retryLabel={t("list.retry")}
-            onRetry={() => history.refetch()}
-          />
-        ) : (
-          <LoadingSkeleton type="list" count={4} />
-        )
+        <QueryView query={history} skeleton={<RowsSkeleton />}>
+          {(events) => <StaffHistory events={events} page={page} onPageChange={setPage} />}
+        </QueryView>
       ) : (
         <>
-          <ListControls
-            search={search}
-            onSearchChange={setSearch}
-            searchPlaceholder={t("staff.search")}
-            chips={{
-              label: t("staff.access"),
-              value: values.access,
-              onChange: (access) => setValues({ access }),
-              options: (["active", "removed", ALL] as const).map((access) => ({
-                value: access,
-                label: access === ALL ? t("status.all") : t(`staff.${access as "active" | "removed"}`),
-                count: staff.data && withFilters({ access, role: values.role }).length,
-              })),
-            }}
-            sort={{
-              key: "sort",
-              label: t("list.sortBy"),
-              defaultValue: DEFAULTS.sort,
-              options: [
-                { value: "name", label: t("list.sorts.title") },
-                { value: "role", label: t("staff.role") },
-              ],
-            }}
-            filters={[
-              {
-                key: "role",
-                label: t("staff.role"),
-                defaultValue: ALL,
+          {(staff.isPending || staff.data) && (
+            <ListControls
+              search={search}
+              onSearchChange={setSearch}
+              searchPlaceholder={t("staff.search")}
+              chips={{
+                label: t("staff.access"),
+                value: values.access,
+                onChange: (access) => setValues({ access }),
+                options: (["active", "removed", ALL] as const).map((access) => ({
+                  value: access,
+                  label: access === ALL ? t("status.all") : t(`staff.${access as "active" | "removed"}`),
+                  count: staff.data && withFilters({ access, role: values.role }).length,
+                })),
+              }}
+              sort={{
+                key: "sort",
+                label: t("list.sortBy"),
+                defaultValue: DEFAULTS.sort,
                 options: [
-                  { value: ALL, label: t("status.all") },
-                  ...STAFF_ROLES.map((role) => ({ value: role, label: t(`roles.${role}`) })),
+                  { value: "name", label: t("list.sorts.title") },
+                  { value: "role", label: t("staff.role") },
                 ],
-              },
-            ]}
-            values={values}
-            onApply={setValues}
-            countFor={(draft) => withFilters({ ...values, ...draft }).length}
-            total={staff.data && shown.length}
-          />
-
-          {staff.isLoading ? (
-            <LoadingSkeleton type="list" count={4} />
-          ) : !staff.data ? (
-            <ErrorState
-              title={t("list.loadError")}
-              message={errorMessage(staff.error)}
-              retryLabel={t("list.retry")}
-              onRetry={() => staff.refetch()}
-            />
-          ) : shown.length > 0 ? (
-            <PagedList
-              page={paginate(shown, page)}
-              onPageChange={setPage}
-              getKey={(member) => member.id}
-              renderItem={(member) => (
-                <StaffRow
-                  member={member}
-                  isSelf={member.id === session.userId}
-                  onOpen={() => setDialog({ type: "manage", member })}
-                />
-              )}
-            />
-          ) : (
-            <EmptyState
-              title={t("list.noMatch")}
-              description={t("list.noMatchHint")}
-              actionLabel={t("list.clear")}
-              onAction={clear}
-              showMascot={false}
+              }}
+              filters={[
+                {
+                  key: "role",
+                  label: t("staff.role"),
+                  defaultValue: ALL,
+                  options: [
+                    { value: ALL, label: t("status.all") },
+                    ...STAFF_ROLES.map((role) => ({ value: role, label: t(`roles.${role}`) })),
+                  ],
+                },
+              ]}
+              values={values}
+              onApply={setValues}
+              countFor={(draft) => withFilters({ ...values, ...draft }).length}
+              total={staff.data && shown.length}
             />
           )}
+
+          <QueryView query={staff} skeleton={<RowsSkeleton lead="avatar" lines={3} />}>
+            {() =>
+              shown.length > 0 ? (
+                <PagedList
+                  page={paginate(shown, page)}
+                  onPageChange={setPage}
+                  getKey={(member) => member.id}
+                  renderItem={(member) => (
+                    <StaffRow
+                      member={member}
+                      isSelf={member.id === session.userId}
+                      onOpen={() => setDialog({ type: "manage", member })}
+                    />
+                  )}
+                />
+              ) : (
+                <NoResults search={search} onClear={clear} />
+              )
+            }
+          </QueryView>
 
           <p className="text-xs leading-relaxed text-slate-400 px-1">{t("staff.note")}</p>
         </>

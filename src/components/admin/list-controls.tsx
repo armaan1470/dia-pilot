@@ -7,6 +7,7 @@ import { PrimaryButton } from "@/components/buttons/primary-button";
 import { SecondaryButton } from "@/components/buttons/secondary-button";
 import { SearchInput } from "@/components/inputs/search-input";
 import { AdminSheet } from "./admin-sheet";
+import { Bone } from "./skeletons";
 import { FilterChips, type FilterChipsProps, type FilterOption } from "./filter-chips";
 
 export interface FilterGroup {
@@ -74,30 +75,30 @@ export const ListControls: React.FC<ListControlsProps> = ({
         >
           <SlidersHorizontal className="w-5 h-5" />
           {activeFilters.length > 0 && (
-            <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 px-1 rounded-full bg-white text-brand-dark text-xs font-bold flex items-center justify-center">
+            <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 px-1 rounded-full bg-white text-brand-dark text-xs font-bold leading-none flex items-center justify-center">
               {activeFilters.length}
             </span>
           )}
         </button>
       </div>
 
-      <FilterChips {...chips} />
+      <FilterChips {...chips} isLoading={total === undefined} />
 
-      <div className="flex items-center justify-between gap-3 min-h-6 text-xs text-slate-400">
-        <p aria-live="polite" className="min-w-0 truncate">
-          {total !== undefined && t("count", { count: total })}
+      <div className="flex items-center justify-between gap-3 min-h-8 text-sm text-slate-400">
+        <div aria-live="polite" className="min-w-0 truncate">
+          {total === undefined ? <Bone className="h-3.5 w-20" /> : t("count", { count: total })}
           {activeFilters.map((group) => (
             <span key={group.key} className="ms-2 text-white font-semibold">
               {optionLabel(group)}
             </span>
           ))}
-        </p>
+        </div>
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-1.5 flex-shrink-0 py-1 font-semibold text-slate-200 cursor-pointer"
+          className="flex items-center gap-1.5 flex-shrink-0 h-8 rounded-md font-semibold text-slate-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand-teal"
         >
-          <ArrowDownUp aria-hidden className="w-3.5 h-3.5" />
+          <ArrowDownUp aria-hidden className="w-4 h-4" />
           {optionLabel(sort)}
         </button>
       </div>
@@ -167,7 +168,7 @@ function FilterSheet({
       <div className="space-y-5">
         {groups.map((group) => (
           <section key={group.key} className="space-y-2.5">
-            <h3 className="text-sm font-semibold text-slate-300">{group.label}</h3>
+            <h3 className="text-sm font-bold text-white">{group.label}</h3>
             <FilterChips
               layout="wrap"
               label={group.label}

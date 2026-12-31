@@ -16,6 +16,9 @@ async function request<T>(path: string, method = "GET", body?: object): Promise<
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+  }).catch(() => {
+    // No connection at all, so there is no answer to read a reason from.
+    throw new ApiError("unavailable", 0);
   });
   if (!response.ok) throw await toApiError(response);
   return response.status === 204 ? (undefined as T) : response.json();

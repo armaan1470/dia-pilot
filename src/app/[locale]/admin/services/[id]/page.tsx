@@ -17,12 +17,7 @@ export default function AdminServiceEditScreen() {
   if (!role) return null;
   if (!service.data) {
     return (
-      <EditorRouteState
-        title={t("editService")}
-        fallbackHref="/admin/services"
-        isLoading={service.isLoading}
-        error={service.error}
-      />
+      <EditorRouteState title={t("editService")} backHref="/admin/services" query={service} />
     );
   }
 

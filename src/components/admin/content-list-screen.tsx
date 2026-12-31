@@ -2,11 +2,8 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { EmptyState } from "@/components/feedback/empty-state";
-import { ErrorState } from "@/components/feedback/error-state";
-import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { Plus } from "lucide-react";
 import { useContentItems } from "@/hooks/queries/use-admin";
-import { useAdminErrorMessage } from "@/hooks/use-admin-error-message";
 import { useListState } from "@/hooks/use-list-state";
 import type { ContentItem, ContentKind } from "@/lib/admin/content-items";
 import { matchesSearch, paginate } from "@/lib/admin/list-tools";
@@ -17,9 +14,13 @@ import { PERMISSIONS } from "@/lib/admin/workflow";
 import { AccountButton } from "./account-button";
 import { AdminScreen, FloatingAction } from "./admin-screen";
 import { ContentKindTabs } from "./content-kind-tabs";
-import { ContentRow } from "./content-row";
+import { ContentRow, KIND_ICONS } from "./content-row";
 import { ListControls, type FilterGroup } from "./list-controls";
 import { PagedList } from "./list-panel";
+import { NoResults } from "./no-results";
+import { QueryView } from "./query-view";
+import { RowsSkeleton } from "./skeletons";
+import { StateMessage } from "./state-message";
 
 const ALL = "all";
 const DEFAULTS = { status: ALL, sort: "recent", category: ALL, risk: ALL };
@@ -55,12 +56,13 @@ export interface ContentListScreenProps {
 export const ContentListScreen: React.FC<ContentListScreenProps> = ({ kind, headerAction, footnote }) => {
   const t = useTranslations("admin");
   const locale = useLocale() as "ar" | "en";
-  const errorMessage = useAdminErrorMessage();
   const { role } = useAdminSession();
   const content = useContentItems(kind);
   const { search, setSearch, values, setValues, page, setPage, clear } = useListState(DEFAULTS);
 
   const all = content.data ?? [];
+  const isEmpty = content.data?.length === 0;
+  const canCreate = Boolean(role && PERMISSIONS[role].createContent);
   const found = all.filter((item) => matchesSearch(search, [item.title.ar, item.title.en, item.slug]));
   const withStatus = (items: ContentItem[], status: string) =>
     status === ALL ? items : items.filter((item) => item.status === status);
@@ -116,65 +118,66 @@ export const ContentListScreen: React.FC<ContentListScreenProps> = ({ kind, head
       }}
       toolbar={<ContentKindTabs current={kind} />}
       floatingAction={
-        role && PERMISSIONS[role].createContent ? (
+        // An empty list offers this in its message instead.
+        canCreate && !isEmpty ? (
           <FloatingAction label={t(`list.new.${kind}`)} href={`/admin/${kind}/new`} />
         ) : undefined
       }
     >
-      <ListControls
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder={t(`list.search.${kind}`)}
-        chips={{
-          label: t("editor.meta.status"),
-          value: values.status,
-          onChange: (status) => setValues({ status }),
-          options: [ALL, ...CONTENT_STATUSES].map((value) => ({
-            value,
-            label: t(`status.${value as "all"}`),
-            count: content.data && withStatus(filtered, value).length,
-          })),
-        }}
-        sort={sort}
-        filters={filters}
-        values={values}
-        onApply={setValues}
-        countFor={(draft) =>
-          withStatus(
-            found.filter((item) => matchesFilters(item, { ...values, ...draft })),
-            values.status,
-          ).length
-        }
-        total={content.data && shown.length}
-      />
-
-      {content.isLoading ? (
-        <LoadingSkeleton type="list" count={5} />
-      ) : !content.data ? (
-        <ErrorState
-          title={t("list.loadError")}
-          message={errorMessage(content.error)}
-          retryLabel={t("list.retry")}
-          onRetry={() => content.refetch()}
+      {(content.isPending || all.length > 0) && (
+        <ListControls
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder={t(`list.search.${kind}`)}
+          chips={{
+            label: t("editor.meta.status"),
+            value: values.status,
+            onChange: (status) => setValues({ status }),
+            options: [ALL, ...CONTENT_STATUSES].map((value) => ({
+              value,
+              label: t(`status.${value as "all"}`),
+              count: content.data && withStatus(filtered, value).length,
+            })),
+          }}
+          sort={sort}
+          filters={filters}
+          values={values}
+          onApply={setValues}
+          countFor={(draft) =>
+            withStatus(
+              found.filter((item) => matchesFilters(item, { ...values, ...draft })),
+              values.status,
+            ).length
+          }
+          total={content.data && shown.length}
         />
-      ) : shown.length > 0 ? (
-        <PagedList
-          page={paginate(shown, page)}
-          onPageChange={setPage}
-          getKey={(item) => item.id}
-          renderItem={(item) => <ContentRow item={item} />}
-        />
-      ) : all.length > 0 ? (
-        <EmptyState
-          title={t("list.noMatch")}
-          description={t("list.noMatchHint")}
-          actionLabel={t("list.clear")}
-          onAction={clear}
-          showMascot={false}
-        />
-      ) : (
-        <EmptyState title={t("list.empty")} description={t("list.emptyHint")} showMascot={false} />
       )}
+
+      <QueryView query={content} skeleton={<RowsSkeleton />}>
+        {() =>
+          isEmpty ? (
+            <StateMessage
+              icon={KIND_ICONS[kind]}
+              title={t(`states.none.${kind}`)}
+              description={t(canCreate ? "states.createHint" : "states.waitHint")}
+              action={
+                canCreate
+                  ? { label: t(`list.new.${kind}`), icon: Plus, href: `/admin/${kind}/new` }
+                  : undefined
+              }
+            />
+          ) : shown.length > 0 ? (
+            <PagedList
+              page={paginate(shown, page)}
+              onPageChange={setPage}
+              getKey={(item) => item.id}
+              renderItem={(item) => <ContentRow item={item} />}
+            />
+          ) : (
+            <NoResults search={search} onClear={clear} />
+          )
+        }
+      </QueryView>
 
       {footnote && <p className="text-xs leading-relaxed text-slate-400 px-1">{footnote}</p>}
     </AdminScreen>

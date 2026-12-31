@@ -19,6 +19,10 @@ export interface AdminScreenProps {
   className?: string;
 }
 
+/** The shared inputs put labels in capitals; the admin panel writes everything in sentence case. */
+export const ADMIN_FORM_CLASS =
+  "[&_label]:normal-case [&_label]:tracking-normal [&_textarea]:resize-none";
+
 /**
  * Shared layout for every admin screen: only the middle scrolls, the bars stay put. The Arabic
  * font is set here because the app's default font list picks a system font for Arabic text.
@@ -31,7 +35,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   actionBar,
   className,
 }) => (
-  <div className="flex flex-col h-[100dvh] bg-brand-dark text-white select-none rtl:font-cairo">
+  <div className={cn("flex flex-col h-[100dvh] bg-brand-dark text-white select-none rtl:font-cairo", ADMIN_FORM_CLASS)}>
     <AdminHeader {...header} />
     {toolbar && <div className="flex-shrink-0 px-5 pb-3">{toolbar}</div>}
     <div className="relative flex-1 min-h-0 border-t border-brand-border">
@@ -51,7 +55,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 );
 
 const FLOATING_CLASS =
-  "h-13 px-5 rounded-full bg-brand-blue hover:brightness-110 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-black/40 active:scale-[0.98] transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white";
+  "h-13 px-5 rounded-full bg-gradient-to-br from-brand-teal via-brand-blue to-brand-dark-blue hover:brightness-110 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-black/40 active:scale-[0.98] transition cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 /** The "add" button of a list: a link to a new page, or a button that opens a dialog. */
 export const FloatingAction: React.FC<

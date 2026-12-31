@@ -37,7 +37,7 @@ export const MockSessionCard: React.FC = () => {
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-[11px] font-semibold tracking-wider uppercase text-amber-100/60 px-1">
+        <span className="text-xs font-semibold text-amber-100/70 px-1">
           {t("mock.viewAs")}
         </span>
         <SegmentedControl<StaffRole>

@@ -10,12 +10,12 @@ import type {
   UseFormRegister,
 } from "react-hook-form";
 import { Eye, MessageSquareWarning } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/inputs/text-input";
 import { TextAreaInput } from "@/components/inputs/text-area-input";
 import { SegmentedControl } from "@/components/inputs/segmented-control";
 import { AdminScreen } from "./admin-screen";
 import { ContentPreview } from "./content-preview";
+import { HeaderButton } from "./header-button";
 import { EditorActions } from "./editor-actions";
 import { StatusLabel } from "./status-badge";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
@@ -112,6 +112,9 @@ export function ContentEditor<TValues extends FieldValues>({
   const hasLanguageErrors = (lang: ContentLanguage) =>
     languageFields.some((field) => Boolean(errors[`${field.name}${LANGUAGE_SUFFIX[lang]}`]));
 
+  const otherLanguage: ContentLanguage = language === "ar" ? "en" : "ar";
+  const hasHiddenErrors = hasLanguageErrors(otherLanguage);
+
   const formatDate = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
 
@@ -130,14 +133,7 @@ export function ContentEditor<TValues extends FieldValues>({
           title,
           backHref: fallbackHref,
           action: (
-            <Button
-              type="button"
-              onClick={() => setIsPreviewOpen(true)}
-              className="h-11 rounded-full px-4 gap-1.5 text-sm font-semibold bg-brand-card hover:bg-brand-card-light text-white border border-brand-border cursor-pointer"
-            >
-              <Eye className="w-4 h-4" />
-              {t("editor.preview")}
-            </Button>
+            <HeaderButton label={t("editor.preview")} icon={Eye} onClick={() => setIsPreviewOpen(true)} />
           ),
         }}
         actionBar={
@@ -150,6 +146,17 @@ export function ContentEditor<TValues extends FieldValues>({
             onSave={onSave}
             onAction={onTransition}
             isActionPending={isTransitionPending}
+            warning={
+              hasHiddenErrors && (
+                <button
+                  type="button"
+                  onClick={() => setLanguage(otherLanguage)}
+                  className="w-full min-h-8 text-sm font-semibold text-rose-300 underline underline-offset-4 cursor-pointer"
+                >
+                  {t(`editor.fix.${otherLanguage}`)}
+                </button>
+              )
+            }
           />
         }
       >
