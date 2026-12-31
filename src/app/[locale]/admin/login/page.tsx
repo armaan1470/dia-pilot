@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { AlertCircle, User } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
+import { AdminLanguageButton } from "@/components/admin/admin-language-button";
 import { PrimaryButton } from "@/components/buttons/primary-button";
 import { TextInput } from "@/components/inputs/text-input";
 import { PasswordInput } from "@/components/inputs/password-input";
@@ -57,14 +58,19 @@ export default function AdminLoginScreen() {
       setAuthError(
         res.error?.includes("Invalid login credentials")
           ? t("errors.invalidCredentials")
-          : res.error || t("errors.signInFailed")
+          : res.error?.includes("banned")
+            ? tAdmin("errors.staff_access_removed")
+            : res.error || t("errors.signInFailed")
       );
     }
   };
 
   return (
     <div className="flex flex-col flex-1 min-h-[100dvh] bg-brand-dark text-white overflow-y-auto no-scrollbar px-5 pt-[max(1.25rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] gap-4">
-      <div className="flex flex-col items-center text-center my-2 flex-shrink-0">
+      <div className="flex justify-end">
+        <AdminLanguageButton />
+      </div>
+      <div className="flex flex-col items-center text-center mb-2 flex-shrink-0">
         <Image
           src="/mascots/login-avatar.png"
           alt=""

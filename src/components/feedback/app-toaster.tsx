@@ -15,13 +15,13 @@ import {
 } from "@/components/ui/toast";
 import { CircleCheck, OctagonX } from "lucide-react";
 
-/** Toast host that sits above the bottom navigation / sticky action bars. */
+/** Toast host that sits above the bottom navigation, sticky action bars and open dialogs. */
 export function AppToaster({ children }: { children: React.ReactNode }) {
   return (
     <ToastProvider toastManager={toast} timeout={3000}>
       {children}
       <ToastPortal>
-        <ToastViewport className="bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
+        <ToastViewport className="z-[60] bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
           <AppToastList />
         </ToastViewport>
       </ToastPortal>

@@ -13,7 +13,8 @@ import { AdminActionBar, AdminScreen } from "./admin-screen";
 import { ContentPreview } from "./content-preview";
 import { StatusBadge } from "./status-badge";
 import { WorkflowActions } from "./workflow-actions";
-import { canEditContent } from "@/lib/admin/workflow";
+import { useAdminSession } from "@/lib/admin/use-admin-session";
+import { canEditContent, canPerform, isOwnWork } from "@/lib/admin/workflow";
 import type { ContentStatus, ReviewMeta, WorkflowAction } from "@/lib/admin/types";
 import type { StaffRole } from "@/lib/auth/roles";
 
@@ -77,6 +78,8 @@ export function ContentEditor<TValues extends FieldValues>({
   const [isPreviewOpen, setIsPreviewOpen] = React.useState(false);
   const closePreview = React.useCallback(() => setIsPreviewOpen(false), []);
 
+  const { userId } = useAdminSession();
+
   const status = record?.approvalStatus ?? "draft";
   const isEditable = canEditContent(role, status);
   const readOnlyMessage = isEditable
@@ -92,7 +95,10 @@ export function ContentEditor<TValues extends FieldValues>({
       : isEditable
         ? t("editor.live.published")
         : null;
-  const notices = [readOnlyMessage, liveMessage].filter((message) => message !== null);
+  const ownWork = Boolean(record && isOwnWork(record, userId));
+  const ownWorkMessage =
+    ownWork && record && canPerform(role, record, "approve") ? t("editor.ownWork") : null;
+  const notices = [readOnlyMessage, ownWorkMessage, liveMessage].filter((message) => message !== null);
 
   const hasLanguageErrors = (lang: ContentLanguage) =>
     languageFields.some((field) => Boolean(errors[`${field.name}${LANGUAGE_SUFFIX[lang]}`]));
@@ -144,6 +150,7 @@ export function ContentEditor<TValues extends FieldValues>({
                 onAction={onTransition}
                 isPending={isTransitionPending}
                 disabled={isDirty}
+                isOwnWork={ownWork}
               />
             )}
           </AdminActionBar>

@@ -1,6 +1,7 @@
 # DiaPilot — How Login & User Roles Work (Plain-English Guide)
 
-> Snapshot: 2026-11-04. Explains what exists today and what Phase 2 adds.
+> Snapshot: 2026-11-04. Explains what existed then and what Phase 2 adds. Sections 4 and 7 were
+> updated on 2026-12-31, when staff and patients became separate accounts.
 > Detailed tasks: `docs/PHASE2_IMPLEMENTATION_PLAN.md` and `docs/PHASE2_TRACKER.md`.
 
 ---
@@ -65,8 +66,8 @@ Nobody can change it without breaking the signature, so anyone who receives it
 |---|---|---|
 | **Guest** | Using the app without an account | Pass says `guest? yes`. Nothing stored. *(Testing only — will be removed before production.)* |
 | **Patient** | Any normal signed-up user | Default for everyone with an account |
-| **Clinical Reviewer** | Medical staff who check content | Has a row in the `user_roles` table |
-| **Admin** | Staff who manage content and users | Has a row in the `user_roles` table |
+| **Clinical Reviewer** | Medical staff who check content. Uses the admin panel only | Added by an admin; has a row in the `user_roles` table |
+| **Admin** | Staff who manage content and other staff. Uses the admin panel only | Added by an admin; has a row in the `user_roles` table |
 
 ### How the role gets onto the pass
 
@@ -82,6 +83,7 @@ Nobody can change it without breaking the signature, so anyone who receives it
        ├── Is this a guest session? ──────────── yes ──► role = guest
        │
        ├── Is the user in the user_roles table? ─ yes ──► role = admin / clinical_reviewer
+       │                                                 (or none, if their access was removed)
        │
        └── Otherwise ──────────────────────────────────► role = patient
        │
@@ -90,6 +92,9 @@ Nobody can change it without breaking the signature, so anyone who receives it
 ```
 
 Important rules:
+- **Staff and patients are separate accounts.** A patient can never become staff, and staff can't use
+  the patient app. Someone who is both needs two accounts with two emails.
+- The backend checks the staff list on every admin request, so removing someone works at once.
 - The role is tied to the **user ID**, never to email or login method. So when Nafath
   arrives later, the same person keeps the same role and history.
 - Users **cannot** see or change the `user_roles` table. Only the server (with a secret
@@ -157,19 +162,20 @@ Swapping to the real backend only changes `src/lib/api/admin.ts`. The screens st
 
 | Action | Guest | Patient | Reviewer | Admin |
 |---|:-:|:-:|:-:|:-:|
-| Browse services, articles | ✓ | ✓ | ✓ | ✓ |
-| AI chat | ✓ | ✓ | ✓ | ✓ |
-| Profile, saved history | — | ✓ | ✓ | ✓ |
+| Browse services, articles in the app | ✓ | ✓ | — | — |
+| AI chat | ✓ | ✓ | — | — |
+| Profile, saved history | — | ✓ | — | — |
 | Open admin panel | — | — | ✓ | ✓ |
 | Create / edit drafts | — | — | ✗ * | ✓ |
 | Send draft for review | — | — | — | ✓ |
 | Approve / send back | — | — | ✓ | ✗ * |
 | Retire published content | — | — | — | ✓ |
-| Give / remove roles | — | — | — | ✓ |
+| Add / remove staff | — | — | — | ✓ |
 
 \* Waiting for the client's answer. For now: *the person who writes is not the person who
 approves.* Each is a one-line switch in `src/lib/admin/workflow.ts`
-(`ADMIN_CAN_APPROVE`, `REVIEWER_CAN_EDIT`).
+(`ADMIN_CAN_APPROVE`, `REVIEWER_CAN_EDIT`). Whatever the answer, the backend never lets someone
+approve an item they worked on themselves.
 
 ### Content life cycle (services and articles)
 

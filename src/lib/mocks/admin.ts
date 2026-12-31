@@ -1,6 +1,6 @@
 // Demo-mode admin data, consumed through `lib/mocks/admin-api.ts`.
 import type { StaffRole } from "@/lib/auth/roles";
-import type { AdminArticle, AdminService, AdminUser } from "@/lib/admin/types";
+import type { AdminArticle, AdminService, StaffEvent, StaffMember } from "@/lib/admin/types";
 
 export const MOCK_ADMIN_ID = "00000000-0000-4000-a000-000000000001";
 export const MOCK_REVIEWER_ID = "00000000-0000-4000-a000-000000000002";
@@ -11,51 +11,42 @@ export const mockStaffIdentities: Record<StaffRole, { userId: string; fullName: 
   clinical_reviewer: { userId: MOCK_REVIEWER_ID, fullName: "Dr. Khalid Al-Harbi" },
 };
 
-export const seedUsers: AdminUser[] = [
+const member = (id: string, fullName: string, email: string, role: StaffRole): StaffMember => ({
+  id,
+  fullName,
+  email,
+  role,
+  isActive: true,
+  mustChangePassword: false,
+});
+
+export const seedStaff: StaffMember[] = [
+  member(MOCK_ADMIN_ID, "Sara Al-Otaibi", "sara.admin@example.com", "admin"),
+  member(MOCK_REVIEWER_ID, "Dr. Khalid Al-Harbi", "k.reviewer@example.com", "clinical_reviewer"),
   {
-    id: MOCK_ADMIN_ID,
-    fullName: "Sara Al-Otaibi",
-    email: "sara.admin@example.com",
-    role: "admin",
-    signInMethods: ["email"],
-    createdAt: "2026-09-02T08:00:00.000Z",
-  },
-  {
-    id: MOCK_REVIEWER_ID,
-    fullName: "Dr. Khalid Al-Harbi",
-    email: "k.reviewer@example.com",
-    role: "clinical_reviewer",
-    signInMethods: ["email"],
-    createdAt: "2026-09-05T08:00:00.000Z",
-  },
-  {
-    id: "00000000-0000-4000-a000-000000000003",
-    fullName: "Noura Al-Shehri",
-    email: "noura@example.com",
-    role: "patient",
-    signInMethods: ["email"],
-    createdAt: "2026-10-01T15:20:00.000Z",
-  },
-  {
-    id: "00000000-0000-4000-a000-000000000004",
-    fullName: "Faisal Al-Qahtani",
-    email: null,
-    role: "patient",
-    signInMethods: ["nafath"],
-    createdAt: "2026-10-12T10:05:00.000Z",
-  },
-  {
-    id: "00000000-0000-4000-a000-000000000005",
-    fullName: "Reem Al-Dosari",
-    email: "reem@example.com",
-    role: "patient",
-    signInMethods: ["email", "nafath"],
-    createdAt: "2026-10-15T19:45:00.000Z",
+    ...member(
+      "00000000-0000-4000-a000-000000000003",
+      "Mona Al-Qahtani",
+      "mona.former@example.com",
+      "clinical_reviewer",
+    ),
+    isActive: false,
   },
 ];
 
-// `isLive` is derived from the status when the demo database is created.
-export const seedArticles: Omit<AdminArticle, "isLive">[] = [
+export const seedStaffHistory: StaffEvent[] = [
+  {
+    id: 1,
+    staffName: "Mona Al-Qahtani",
+    action: "removed",
+    oldRole: "clinical_reviewer",
+    newRole: "clinical_reviewer",
+    actorName: "Sara Al-Otaibi",
+    createdAt: "2026-10-20T10:00:00.000Z",
+  },
+];
+
+export const seedArticles: Omit<AdminArticle, "isLive" | "contributors">[] = [
   {
     id: "art-01",
     slug: "carb-counting-guide",
@@ -134,7 +125,7 @@ export const seedArticles: Omit<AdminArticle, "isLive">[] = [
 ];
 
 // Generated from the backend seed (diapilot/src/services/data/service-catalog.ts); statuses varied for the admin demo.
-export const seedServices: Omit<AdminService, "isLive">[] = [
+export const seedServices: Omit<AdminService, "isLive" | "contributors">[] = [
   {
     "id": "svc-01",
     "slug": "diabetes-care",

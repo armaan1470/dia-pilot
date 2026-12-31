@@ -443,11 +443,9 @@
       "overview": "Overview",
       "services": "Services",
       "articles": "Articles",
-      "users": "Users"
+      "staff": "Staff"
     },
     "roles": {
-      "guest": "Guest",
-      "patient": "Patient",
       "clinical_reviewer": "Clinical reviewer",
       "admin": "Admin"
     },
@@ -465,7 +463,6 @@
     },
     "signedInAs": "{name} · {role}",
     "exit": "Back to app",
-    "viewApp": "View app",
     "signOut": "Sign out",
     "login": {
       "title": "Admin sign in",
@@ -538,7 +535,8 @@
         "pendingChanges": "The last approved version is still live. These changes are hidden until approved."
       },
       "newSafetyRule": "New safety rule",
-      "editSafetyRule": "Edit safety rule"
+      "editSafetyRule": "Edit safety rule",
+      "ownWork": "You worked on this item, so another reviewer has to approve it."
     },
     "fields": {
       "slug": "Slug",
@@ -614,38 +612,17 @@
       "close": "Close preview",
       "hint": "Unsaved changes included"
     },
-    "users": {
-      "title": "Users & roles",
-      "subtitle": "Roles follow the user ID, not the sign-in method",
-      "search": "Search by name, email or ID",
-      "you": "You",
-      "userId": "User ID",
-      "signIn": "Sign-in",
-      "methods": {
-        "email": "Email",
-        "nafath": "NAFATH",
-        "anonymous": "Guest"
-      },
-      "changeRole": "Change role",
-      "changeRoleFor": "Choose a role for {name}.",
-      "saveRole": "Save role",
-      "roleUpdated": "Role updated",
-      "guestNote": "Guests aren't listed. They have no account to assign a role to.",
-      "empty": "No users match your search.",
-      "limitNote": "The newest {count} users are shown. Search to find others."
-    },
     "noAccess": {
       "title": "Staff only",
       "description": "You need an Admin or Clinical reviewer role to open the admin panel.",
       "adminOnlyTitle": "Admins only",
-      "adminOnlyDescription": "Only admins can manage users and roles."
+      "adminOnlyDescription": "Only admins can manage staff accounts."
     },
     "errors": {
       "not_found": "This item doesn't exist or was removed.",
       "forbidden": "Your role isn't allowed to do this.",
       "invalid_transition": "This item's status has changed. Refresh and try again.",
       "slug_taken": "Another item already uses this slug.",
-      "self_role_change": "You can't change your own role.",
       "slug_locked": "The slug can't change after an item has been published.",
       "validation": "Some fields aren't valid. Check their length and format.",
       "unauthenticated": "Your session has ended. Sign in again.",
@@ -653,12 +630,18 @@
       "unavailable": "The server can't be reached. Try again shortly.",
       "auth_unavailable": "The login service can't be reached. Try again shortly.",
       "auth_not_configured": "Login isn't set up on the server yet.",
-      "users_not_configured": "User management isn't set up on the server yet.",
+      "own_content": "You worked on this item, so someone else has to approve it.",
+      "own_account": "You can't change your own account here. Ask another admin.",
+      "email_taken": "An account with this email already exists. Staff need an email that no patient account uses.",
+      "staff_inactive": "This person's access was removed. Restore it first.",
+      "staff_active": "This person already has access.",
+      "staff_access_removed": "Your access to the admin panel was removed.",
+      "password_change_required": "Choose your own password first.",
+      "wrong_password": "The temporary password isn't right.",
+      "same_password": "Choose a password that is different from the temporary one.",
+      "weak_password": "This password is too weak. Try a longer one with letters and numbers.",
+      "staff_not_configured": "Staff management isn't set up on the server yet.",
       "generic": "Something went wrong. Try again."
-    },
-    "entry": {
-      "title": "Admin panel",
-      "description": "Manage services, articles and roles"
     },
     "safety": {
       "title": "Safety rules",
@@ -735,6 +718,76 @@
       "casesNote": "Names and message text are hidden to protect patients.",
       "casesEmpty": "No high-risk messages in this period.",
       "noRule": "No rule"
-    }
+    },
+    "staff": {
+      "title": "Staff",
+      "subtitle": "People who can use this panel",
+      "note": "Patients aren't listed here. Staff and patient accounts are separate, and one can't be turned into the other.",
+      "you": "You",
+      "empty": "No staff yet.",
+      "active": "Active",
+      "removed": "Access removed",
+      "temporary": "Hasn't signed in with a new password yet",
+      "add": "Add staff",
+      "addDescription": "This creates a new account with a temporary password for you to pass on.",
+      "fullName": "Full name",
+      "email": "Email",
+      "role": "Role",
+      "roleHints": {
+        "admin": "Writes content and manages staff",
+        "clinical_reviewer": "Checks and approves content"
+      },
+      "nameRequired": "Enter a name",
+      "manageDescription": "Change what {name} can do, or remove their access.",
+      "restoreDescription": "{name} can't sign in. Restoring access gives them a new temporary password.",
+      "saveRole": "Save role",
+      "roleUpdated": "Role updated",
+      "resetPassword": "New password",
+      "remove": "Remove access",
+      "restore": "Restore access",
+      "confirmReset": {
+        "title": "Create a new password?",
+        "description": "{name}'s current password stops working and they are signed out everywhere."
+      },
+      "confirmRemove": {
+        "title": "Remove access?",
+        "description": "{name} is signed out at once and can't sign in again. Their work and history stay."
+      },
+      "removedToast": "Access removed",
+      "password": {
+        "title": "Temporary password",
+        "description": "Give this to {name} privately. You won't see it again. They choose their own password when they first sign in.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Couldn't copy. Select the password instead.",
+        "done": "Done"
+      },
+      "history": {
+        "title": "History",
+        "empty": "No changes yet.",
+        "by": "By {name}",
+        "database": "Made directly in the database",
+        "unknown": "Unknown",
+        "added": "{name} was added as {role}",
+        "role_changed": "{name} changed from {oldRole} to {role}",
+        "password_reset": "{name} got a new password",
+        "removed": "{name}'s access was removed",
+        "restored": "{name}'s access was restored as {role}",
+        "deleted": "{name}'s account was deleted"
+      }
+    },
+    "changePassword": {
+      "title": "Choose your password",
+      "subtitle": "You signed in with a temporary password",
+      "current": "Temporary password",
+      "new": "New password",
+      "repeat": "Repeat new password",
+      "tooShort": "Use at least {count} characters",
+      "mismatch": "The passwords don't match",
+      "save": "Save password",
+      "saved": "Password saved",
+      "signInAgain": "Password saved. Sign in with it now."
+    },
+    "switchLanguage": "العربية"
   }
 }

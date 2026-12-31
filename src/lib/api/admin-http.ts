@@ -18,7 +18,7 @@ async function request<T>(path: string, method = "GET", body?: object): Promise<
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!response.ok) throw await toApiError(response);
-  return response.json();
+  return response.status === 204 ? (undefined as T) : response.json();
 }
 
 function toQuery({ search, status }: ContentFilters): string {
@@ -66,6 +66,13 @@ export const httpAdminApi: AdminApi = {
     request("safety-rules/test", "POST", { message, includeDrafts }),
   fetchAnalytics: (days) => request(`analytics?days=${days}`),
   fetchHighRiskCases: (days) => request(`analytics/high-risk?days=${days}`),
-  fetchAdminUsers: (search) => request(`users${toQuery({ search })}`),
-  setAdminUserRole: (userId, role) => request(`users/${userId}/role`, "PUT", { role }),
+  fetchMe: () => request("me"),
+  changeOwnPassword: (input) => request("me/password", "PUT", input),
+  fetchStaff: () => request("staff"),
+  fetchStaffHistory: () => request("staff/history"),
+  addStaff: (input) => request("staff", "POST", input),
+  changeStaffRole: (id, role) => request(`staff/${id}/role`, "PUT", { role }),
+  resetStaffPassword: (id) => request(`staff/${id}/reset-password`, "POST"),
+  removeStaff: (id) => request(`staff/${id}`, "DELETE"),
+  restoreStaff: (id, role) => request(`staff/${id}/restore`, "POST", { role }),
 };

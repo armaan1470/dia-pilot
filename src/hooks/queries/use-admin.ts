@@ -13,14 +13,17 @@ import type {
 import type {
   AdminArticle,
   AdminService,
-  AdminUser,
+  AddStaffInput,
   ArticleInput,
   ContentCounts,
   ContentFilters,
   ServiceInput,
+  StaffEvent,
+  StaffMember,
+  StaffWithPassword,
   WorkflowAction,
 } from "@/lib/admin/types";
-import type { AppRole } from "@/lib/auth/roles";
+import type { StaffRole } from "@/lib/auth/roles";
 
 export const adminQueryKeys = {
   all: ["admin"] as const,
@@ -34,7 +37,9 @@ export const adminQueryKeys = {
   safetyRule: (id: string) => [...adminQueryKeys.all, "safetyRule", id] as const,
   analytics: (days: number) => [...adminQueryKeys.all, "analytics", days] as const,
   highRisk: (days: number) => [...adminQueryKeys.all, "highRisk", days] as const,
-  users: (search: string) => [...adminQueryKeys.all, "users", search] as const,
+  me: (userId: string) => [...adminQueryKeys.all, "me", userId] as const,
+  staff: () => [...adminQueryKeys.all, "staff"] as const,
+  staffHistory: () => [...adminQueryKeys.all, "staffHistory"] as const,
 };
 
 function useInvalidateAdmin() {
@@ -173,20 +178,74 @@ export function useHighRiskCases(days: number) {
   });
 }
 
-// Users & roles
+// Staff
 
-export function useAdminUsers(search: string, enabled = true) {
-  return useQuery<AdminUser[], ApiError>({
-    queryKey: adminQueryKeys.users(search),
-    queryFn: () => adminApi.fetchAdminUsers(search),
+const ME_REFRESH_MS = 60_000;
+
+/** Refreshed often, so a changed role or removed access shows without signing in again. */
+export function useAdminMe(userId: string, enabled: boolean) {
+  return useQuery<StaffMember, ApiError>({
+    queryKey: adminQueryKeys.me(userId),
+    queryFn: adminApi.fetchMe,
+    enabled,
+    retry: false,
+    refetchInterval: ME_REFRESH_MS,
+    refetchOnWindowFocus: "always",
+  });
+}
+
+export function useStaff(enabled: boolean) {
+  return useQuery<StaffMember[], ApiError>({
+    queryKey: adminQueryKeys.staff(),
+    queryFn: adminApi.fetchStaff,
     enabled,
   });
 }
 
-export function useSetUserRole() {
+export function useStaffHistory(enabled: boolean) {
+  return useQuery<StaffEvent[], ApiError>({
+    queryKey: adminQueryKeys.staffHistory(),
+    queryFn: adminApi.fetchStaffHistory,
+    enabled,
+  });
+}
+
+export function useAddStaff() {
   const invalidate = useInvalidateAdmin();
-  return useMutation<AdminUser, ApiError, { userId: string; role: Exclude<AppRole, "guest"> }>({
-    mutationFn: ({ userId, role }) => adminApi.setAdminUserRole(userId, role),
+  return useMutation<StaffWithPassword, ApiError, AddStaffInput>({
+    mutationFn: adminApi.addStaff,
+    onSuccess: invalidate,
+  });
+}
+
+export function useChangeStaffRole() {
+  const invalidate = useInvalidateAdmin();
+  return useMutation<StaffMember, ApiError, { id: string; role: StaffRole }>({
+    mutationFn: ({ id, role }) => adminApi.changeStaffRole(id, role),
+    onSuccess: invalidate,
+  });
+}
+
+export function useResetStaffPassword() {
+  const invalidate = useInvalidateAdmin();
+  return useMutation<StaffWithPassword, ApiError, string>({
+    mutationFn: adminApi.resetStaffPassword,
+    onSuccess: invalidate,
+  });
+}
+
+export function useRemoveStaff() {
+  const invalidate = useInvalidateAdmin();
+  return useMutation<StaffMember, ApiError, string>({
+    mutationFn: adminApi.removeStaff,
+    onSuccess: invalidate,
+  });
+}
+
+export function useRestoreStaff() {
+  const invalidate = useInvalidateAdmin();
+  return useMutation<StaffWithPassword, ApiError, { id: string; role: StaffRole }>({
+    mutationFn: ({ id, role }) => adminApi.restoreStaff(id, role),
     onSuccess: invalidate,
   });
 }

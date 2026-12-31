@@ -34,7 +34,7 @@ export interface StaffPermissions {
   approve: boolean;
   returnToDraft: boolean;
   retire: boolean;
-  manageRoles: boolean;
+  manageStaff: boolean;
 }
 
 export const PERMISSIONS: Record<StaffRole, StaffPermissions> = {
@@ -45,7 +45,7 @@ export const PERMISSIONS: Record<StaffRole, StaffPermissions> = {
     approve: ADMIN_CAN_APPROVE,
     returnToDraft: ADMIN_CAN_APPROVE,
     retire: true,
-    manageRoles: true,
+    manageStaff: true,
   },
   clinical_reviewer: {
     createContent: REVIEWER_CAN_EDIT,
@@ -54,7 +54,7 @@ export const PERMISSIONS: Record<StaffRole, StaffPermissions> = {
     approve: true,
     returnToDraft: true,
     retire: false,
-    manageRoles: false,
+    manageStaff: false,
   },
 };
 
@@ -64,6 +64,11 @@ const ACTION_PERMISSION: Record<WorkflowAction, keyof StaffPermissions> = {
   return: "returnToDraft",
   retire: "retire",
 };
+
+/** Nobody approves an item they wrote or submitted, even after a change of role. */
+export function isOwnWork(item: { contributors: string[] }, userId: string | null): boolean {
+  return userId !== null && item.contributors.includes(userId);
+}
 
 export function nextStatus(action: WorkflowAction): ContentStatus {
   return TRANSITIONS[action].to;
@@ -94,6 +99,6 @@ export function publishedVersion(version: string, previouslyPublished: boolean):
   return `${major}.${Number(minor) + 1}`;
 }
 
-export function canManageUsers(role: StaffRole | null): boolean {
-  return Boolean(role && PERMISSIONS[role].manageRoles);
+export function canManageStaff(role: StaffRole | null): boolean {
+  return Boolean(role && PERMISSIONS[role].manageStaff);
 }

@@ -9,7 +9,7 @@ import {
   type BottomNavigationTab,
 } from "@/components/navigation/bottom-navigation";
 import { useAdminSession } from "@/lib/admin/use-admin-session";
-import { canManageUsers } from "@/lib/admin/workflow";
+import { canManageStaff } from "@/lib/admin/workflow";
 import { cn } from "@/lib/utils";
 
 export interface AdminScreenProps {
@@ -47,8 +47,8 @@ function AdminBottomNavigation() {
     { key: "services", label: t("services"), href: "/admin/services", icon: LayoutGrid },
     { key: "articles", label: t("articles"), href: "/admin/articles", icon: BookOpen },
   ];
-  if (canManageUsers(role)) {
-    tabs.push({ key: "users", label: t("users"), href: "/admin/users", icon: Users });
+  if (canManageStaff(role)) {
+    tabs.push({ key: "staff", label: t("staff"), href: "/admin/staff", icon: Users });
   }
 
   return <BottomNavigation tabs={tabs} />;

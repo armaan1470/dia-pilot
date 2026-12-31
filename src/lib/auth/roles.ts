@@ -1,5 +1,5 @@
 // App roles come from the `app_role` JWT claim set by the Supabase custom access token hook
-// (supabase/migrations/20261022000000_user_roles.sql). Never read roles from user_metadata.
+// (supabase/migrations/20261231000000_staff_accounts.sql). Staff and patients are separate accounts. Never read roles from user_metadata.
 
 export type AppRole = "guest" | "patient" | "clinical_reviewer" | "admin";
 
@@ -16,13 +16,12 @@ export function isStaffRole(role: AppRole | null | undefined): role is StaffRole
   return role === "admin" || role === "clinical_reviewer";
 }
 
+/** Null when the claims can't be read, or for a role that opens nothing, such as removed staff. */
 export function roleFromClaims(claims: Record<string, unknown> | null | undefined): AppRole | null {
   if (!claims) return null;
-  const role = claims.app_role;
-  if (typeof role === "string" && (APP_ROLES as readonly string[]).includes(role)) {
-    return role as AppRole;
-  }
-  return claims.is_anonymous === true ? "guest" : "patient";
+  if (claims.is_anonymous === true) return "guest";
+  if (claims.app_role === undefined) return "patient";
+  return APP_ROLES.find((role) => role === claims.app_role) ?? null;
 }
 
 /**

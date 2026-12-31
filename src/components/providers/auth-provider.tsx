@@ -4,7 +4,8 @@ import * as React from "react";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { useLocale } from "next-intl";
-import { ADMIN_LOGIN_PATH, isAdminMockEnabled } from "@/lib/auth/roles";
+import { ADMIN_LOGIN_PATH, isAdminMockEnabled, isStaffRole } from "@/lib/auth/roles";
+import { useAppRole } from "@/lib/auth/use-app-role";
 
 const PUBLIC_ROUTES = [
   "/",
@@ -18,7 +19,8 @@ const PUBLIC_ROUTES = [
 const AUTH_ROUTES = ["/login", "/register"];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const { initialize, user, isLoading } = useAuthStore();
+  const { initialize, user } = useAuthStore();
+  const { role, isLoading } = useAppRole();
   const pathname = usePathname();
   const router = useRouter();
   const locale = useLocale();
@@ -43,8 +45,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // The staff login handles its own redirect once the role is known.
     if (pathname === ADMIN_LOGIN_PATH) return;
 
+    // Staff use the admin panel only.
+    if (isStaffRole(role)) {
+      if (!isAdminRoute) router.replace("/admin", { locale });
+      return;
+    }
+
     // 1. If logged in as full patient and on an auth or onboarding page, replace to /chat
-    if (user && !user.is_anonymous) {
+    if (user && role && !user.is_anonymous) {
       if (
         isAuthRoute ||
         pathname === "/" ||
@@ -74,7 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.replace(isAdminRoute ? ADMIN_LOGIN_PATH : "/login", { locale });
       return;
     }
-  }, [user, isLoading, pathname, router, locale]);
+  }, [user, role, isLoading, pathname, router, locale]);
 
   return <>{children}</>;
 }

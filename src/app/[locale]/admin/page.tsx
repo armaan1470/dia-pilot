@@ -3,13 +3,13 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { BarChart3, ChevronRight, LogOut, Smartphone } from "lucide-react";
+import { BarChart3, ChevronRight, LogOut } from "lucide-react";
 import { Link, useRouter } from "@/i18n/routing";
 import { IconButton } from "@/components/buttons/icon-button";
-import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/navigation/section-header";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingSkeleton } from "@/components/feedback/loading-skeleton";
+import { AdminLanguageButton } from "@/components/admin/admin-language-button";
 import { AdminScreen } from "@/components/admin/admin-screen";
 import { ContentListItem } from "@/components/admin/content-list-item";
 import { MockSessionCard } from "@/components/admin/mock-session-card";
@@ -101,13 +101,7 @@ export default function AdminOverviewScreen() {
           : undefined,
         rightAction: (
           <>
-            <Button
-              onClick={() => router.push("/chat")}
-              className="h-11 rounded-full px-4 gap-1.5 text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer"
-            >
-              <Smartphone className="w-4 h-4" />
-              {t("viewApp")}
-            </Button>
+            <AdminLanguageButton />
             <IconButton
               icon={<LogOut className="w-4 h-4 rtl:-scale-x-100" />}
               size="md"

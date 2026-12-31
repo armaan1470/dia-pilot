@@ -47,9 +47,15 @@ export async function updateSession(request: NextRequest, response?: NextRespons
   });
 
   // Verify and refresh the current user session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: session } = await supabase.auth.getUser();
+  let user = session.user;
+  const { data: token } = user ? await supabase.auth.getClaims() : { data: null };
+  const role = roleFromClaims(token?.claims);
+  if (token && !role) {
+    // Removed staff: this account opens nothing, so treat it as signed out.
+    await supabase.auth.signOut({ scope: "local" });
+    user = null;
+  }
 
   const pathname = request.nextUrl.pathname;
   const localeMatch = pathname.match(/^\/(ar|en)(\/|$)/);
@@ -71,18 +77,19 @@ export async function updateSession(request: NextRequest, response?: NextRespons
   );
   const isPublicRoute = PUBLIC_ROUTES.some((route) => pathWithoutLocale === route);
 
-  // Admin panel: staff roles only (app_role JWT claim). The backend enforces the same rule;
-  // this guard is a convenience. Mock mode (dev) skips it and uses mock staff users.
+  // Admin panel: staff only (app_role JWT claim). The backend enforces the same rule against the
+  // current staff list; this guard is a convenience. Mock mode (dev) skips it and uses mock staff users.
   if (pathWithoutLocale === "/admin" || pathWithoutLocale.startsWith("/admin/")) {
     if (isAdminMockEnabled()) return supabaseResponse;
     const isAdminLogin = pathWithoutLocale === ADMIN_LOGIN_PATH;
     if (!user) return isAdminLogin ? supabaseResponse : createRedirect(ADMIN_LOGIN_PATH);
-    const { data } = await supabase.auth.getClaims();
-    const isStaff = isStaffRole(roleFromClaims(data?.claims));
     // Patients and guests may open the staff login to switch to a staff account.
-    if (isAdminLogin) return isStaff ? createRedirect("/admin") : supabaseResponse;
-    return isStaff ? supabaseResponse : createRedirect("/chat");
+    if (isAdminLogin) return isStaffRole(role) ? createRedirect("/admin") : supabaseResponse;
+    return isStaffRole(role) ? supabaseResponse : createRedirect("/chat");
   }
+
+  // The rest of the app is for patients and guests. Staff accounts have no place in it.
+  if (isStaffRole(role)) return createRedirect("/admin");
 
   // CASE 1: User is an authenticated patient (full account)
   if (user && !user.is_anonymous) {

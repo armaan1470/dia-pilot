@@ -32,6 +32,7 @@ export async function callBackend(
 export async function proxyToBackend(path: string, request?: BackendRequest): Promise<NextResponse> {
   try {
     const response = await callBackend(path, request);
+    if (response.status === 204) return new NextResponse(null, { status: 204 });
     return NextResponse.json(await response.json(), { status: response.status });
   } catch {
     return NextResponse.json({ message: "unavailable" }, { status: 502 });

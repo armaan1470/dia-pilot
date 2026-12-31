@@ -8,6 +8,7 @@ import {
   canEditContent,
   canPerform,
   canTransition,
+  isOwnWork,
   nextStatus,
   PERMISSIONS,
   publishedVersion,
@@ -22,40 +23,48 @@ import {
   type AdminArticle,
   type AdminErrorCode,
   type AdminService,
-  type AdminUser,
+  type AddStaffInput,
   type ArticleInput,
   type ContentCounts,
   type ContentFilters,
   type ContentStatus,
   type ServiceInput,
+  type StaffEvent,
+  type StaffMember,
+  type StaffWithPassword,
   type WorkflowAction,
 } from "@/lib/admin/types";
-import type { AppRole } from "@/lib/auth/roles";
-import { seedArticles, seedServices, seedUsers } from "@/lib/mocks/admin";
+import type { StaffRole } from "@/lib/auth/roles";
+import { seedArticles, seedServices, seedStaff, seedStaffHistory } from "@/lib/mocks/admin";
 import { mockAnalytics, mockHighRiskCases, seedSafetyRules } from "@/lib/mocks/admin-safety";
 
 interface MockDb {
   services: AdminService[];
   articles: AdminArticle[];
   safetyRules: SafetyRule[];
-  users: AdminUser[];
+  staff: StaffMember[];
+  staffHistory: StaffEvent[];
 }
 
-const STORAGE_KEY = "diapilot.admin-mock-db.v3";
+const STORAGE_KEY = "diapilot.admin-mock-db.v4";
 const MOCK_LATENCY_MS = 250;
 
 let db: MockDb | null = null;
 
 function createSeedDb(): MockDb {
-  const withLive = <T extends { approvalStatus: ContentStatus }>(record: T) => ({
+  const withLive = <T extends { approvalStatus: ContentStatus; updatedBy: string | null }>(
+    record: T,
+  ) => ({
     ...record,
     isLive: record.approvalStatus === "approved",
+    contributors: record.approvalStatus !== "approved" && record.updatedBy ? [record.updatedBy] : [],
   });
   return structuredClone({
     services: seedServices.map(withLive),
     articles: seedArticles.map(withLive),
     safetyRules: seedSafetyRules.map(withLive),
-    users: seedUsers,
+    staff: seedStaff,
+    staffHistory: seedStaffHistory,
   });
 }
 
@@ -143,6 +152,7 @@ function createRecord<T extends ContentRecord>(key: CollectionKey, input: Partia
     publishedAt: null,
     updatedAt: now,
     updatedBy: actor.userId,
+    contributors: [actor.userId],
   } as T;
   (getDb()[key] as T[]).push(record);
   persist();
@@ -160,6 +170,7 @@ function updateRecord<T extends ContentRecord>(key: CollectionKey, id: string, i
     approvalStatus: "draft",
     updatedAt: new Date().toISOString(),
     updatedBy: actor.userId,
+    contributors: withContributor(record, actor.userId),
   });
   persist();
   return record;
@@ -176,6 +187,8 @@ function transitionRecord<T extends ContentRecord>(
   if (!canTransition(record, action)) fail("invalid_transition", 409);
   if (!canPerform(actor.role, record, action)) fail("forbidden", 403);
 
+  if (action === "approve" && isOwnWork(record, actor.userId)) fail("own_content", 403);
+
   const now = new Date().toISOString();
   if (action === "approve" || action === "return") {
     record.reviewedBy = actor.userId;
@@ -186,13 +199,19 @@ function transitionRecord<T extends ContentRecord>(
     record.version = publishedVersion(record.version, record.publishedAt !== null);
     record.publishedAt = now;
     record.isLive = true;
+    record.contributors = [];
   }
+  if (action === "submit") record.contributors = withContributor(record, actor.userId);
   if (action === "retire") record.isLive = false;
   record.approvalStatus = nextStatus(action);
   record.updatedAt = now;
   record.updatedBy = actor.userId;
   persist();
   return record;
+}
+
+function withContributor(record: ContentRecord, userId: string): string[] {
+  return [...new Set([...record.contributors, userId])];
 }
 
 function countByStatus(records: ContentRecord[]): Record<ContentStatus, number> {
@@ -282,31 +301,65 @@ function testMessage(message: string, includeDrafts: boolean): SafetyTestResult 
     : { intent: null, riskLevel: null, rule: null, classifiedBy: "unavailable" };
 }
 
-// Users & roles — keyed on user ID only (plan D0).
+// Staff
 
-function fetchAdminUsers(search = ""): Promise<AdminUser[]> {
+function manageStaff<T>(work: () => T): Promise<T> {
   return respond(() => {
-    if (!PERMISSIONS[getMockActor().role].manageRoles) fail("forbidden", 403);
-    const query = search.trim().toLowerCase();
-    return getDb().users.filter(
-      (user) =>
-        !query ||
-        user.fullName.toLowerCase().includes(query) ||
-        user.email?.toLowerCase().includes(query) ||
-        user.id.startsWith(query),
-    );
+    if (!PERMISSIONS[getMockActor().role].manageStaff) fail("forbidden", 403);
+    return work();
   });
 }
 
-function setAdminUserRole(userId: string, role: Exclude<AppRole, "guest">): Promise<AdminUser> {
-  return respond(() => {
-    const actor = getMockActor();
-    if (!PERMISSIONS[actor.role].manageRoles) fail("forbidden", 403);
-    if (userId === actor.userId) fail("self_role_change", 409);
-    const user = getDb().users.find((item) => item.id === userId) ?? fail("not_found", 404);
-    user.role = role;
-    persist();
-    return user;
+function findStaff(id: string): StaffMember {
+  return getDb().staff.find((item) => item.id === id) ?? fail("not_found", 404);
+}
+
+/** Nobody manages their own account. */
+function findOther(id: string, isActive: boolean): StaffMember {
+  if (id === getMockActor().userId) fail("own_account", 409);
+  const member = findStaff(id);
+  if (member.isActive !== isActive) fail(isActive ? "staff_inactive" : "staff_active", 409);
+  return member;
+}
+
+function changeStaff(
+  member: StaffMember,
+  action: StaffEvent["action"],
+  changes: Partial<StaffMember>,
+): StaffMember {
+  const history = getDb().staffHistory;
+  history.push({
+    id: history.length + 1,
+    staffName: member.fullName,
+    action,
+    oldRole: action === "added" ? null : member.role,
+    newRole: changes.role ?? member.role,
+    actorName: getMockActor().fullName,
+    createdAt: new Date().toISOString(),
+  });
+  Object.assign(member, changes);
+  persist();
+  return member;
+}
+
+function withPassword(member: StaffMember): StaffWithPassword {
+  return { ...member, temporaryPassword: "Demo1-Demo2-Demo3" };
+}
+
+function addStaff(input: AddStaffInput): Promise<StaffWithPassword> {
+  return manageStaff(() => {
+    const email = input.email.trim().toLowerCase();
+    if (getDb().staff.some((item) => item.email === email)) fail("email_taken", 409);
+    const member: StaffMember = {
+      id: crypto.randomUUID(),
+      fullName: input.fullName.trim(),
+      email,
+      role: input.role as StaffRole,
+      isActive: true,
+      mustChangePassword: true,
+    };
+    getDb().staff.push(member);
+    return withPassword(changeStaff(member, "added", {}));
   });
 }
 
@@ -334,6 +387,23 @@ export const mockAdminApi: AdminApi = {
   testSafetyMessage: (message, includeDrafts) => respond(() => testMessage(message, includeDrafts)),
   fetchAnalytics: (days) => respond(() => mockAnalytics(days)),
   fetchHighRiskCases: () => respond(mockHighRiskCases),
-  fetchAdminUsers,
-  setAdminUserRole,
+  fetchMe: () => respond(() => findStaff(getMockActor().userId)),
+  changeOwnPassword: () => respond(() => undefined),
+  fetchStaff: () => manageStaff(() => getDb().staff),
+  fetchStaffHistory: () => manageStaff(() => [...getDb().staffHistory].reverse()),
+  addStaff,
+  changeStaffRole: (id, role) =>
+    manageStaff(() => changeStaff(findOther(id, true), "role_changed", { role })),
+  resetStaffPassword: (id) =>
+    manageStaff(() =>
+      withPassword(changeStaff(findOther(id, true), "password_reset", { mustChangePassword: true })),
+    ),
+  removeStaff: (id) =>
+    manageStaff(() => changeStaff(findOther(id, true), "removed", { isActive: false })),
+  restoreStaff: (id, role) =>
+    manageStaff(() =>
+      withPassword(
+        changeStaff(findOther(id, false), "restored", { role, isActive: true, mustChangePassword: true }),
+      ),
+    ),
 };

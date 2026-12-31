@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { BottomNavigation } from "@/components/navigation/bottom-navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/lib/auth/auth-store";
-import { useAdminSession } from "@/lib/admin/use-admin-session";
 import {
   Calendar,
   Activity,
@@ -18,7 +17,6 @@ import {
   LogOut,
   ChevronRight,
   UserCheck,
-  ShieldCheck,
 } from "lucide-react";
 
 const MENU_ITEMS = [
@@ -69,8 +67,6 @@ const MENU_ITEMS = [
 export default function ProfileScreen() {
   const router = useRouter();
   const t = useTranslations("profile");
-  const tAdmin = useTranslations("admin.entry");
-  const { role: staffRole } = useAdminSession();
 
   const { user, profile, isGuest, isLoading, signOut } = useAuthStore();
 
@@ -177,30 +173,6 @@ export default function ProfileScreen() {
 
       {/* Profile Menu List */}
       <div className="px-5 space-y-2.5 pt-3">
-        {/* Admin panel entry: staff roles only */}
-        {staffRole && (
-          <div
-            onClick={() => router.push("/admin")}
-            className="w-full rounded-lg bg-brand-card hover:bg-brand-card-light border border-brand-teal/30 hover:border-brand-teal/50 p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all shadow-sm group"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-brand-teal/10 text-brand-teal border border-brand-teal/20">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <h4 className="text-sm font-bold text-white leading-tight truncate">
-                  {tAdmin("title")}
-                </h4>
-                <span className="text-xs text-slate-400 mt-0.5 truncate">
-                  {tAdmin("description")}
-                </span>
-              </div>
-            </div>
-
-            <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-slate-300 rtl:rotate-180 transition-colors flex-shrink-0" />
-          </div>
-        )}
-
         {MENU_ITEMS.map((item) => (
           <div
             key={item.key}

@@ -4,7 +4,7 @@ import { MOCK_ADMIN_ID, MOCK_REVIEWER_ID } from "@/lib/mocks/admin";
 
 const DAY_MS = 86_400_000;
 
-export const seedSafetyRules: Omit<SafetyRule, "isLive">[] = [
+export const seedSafetyRules: Omit<SafetyRule, "isLive" | "contributors">[] = [
   {
     id: "rule-01",
     slug: "emergency-symptoms",

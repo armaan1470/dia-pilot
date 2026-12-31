@@ -18,6 +18,8 @@ export interface WorkflowActionsProps {
   onAction: (action: WorkflowAction, note: string) => Promise<unknown>;
   isPending?: boolean;
   disabled?: boolean;
+  /** The user worked on this item, so someone else has to approve it. */
+  isOwnWork?: boolean;
 }
 
 const ICONS: Record<WorkflowAction, React.ReactNode> = {
@@ -34,10 +36,13 @@ export const WorkflowActions: React.FC<WorkflowActionsProps> = ({
   onAction,
   isPending = false,
   disabled = false,
+  isOwnWork = false,
 }) => {
   const t = useTranslations("admin");
   const [pendingAction, setPendingAction] = React.useState<WorkflowAction | null>(null);
-  const actions = availableActions(role, state);
+  const actions = availableActions(role, state).filter(
+    (action) => !(isOwnWork && action === "approve"),
+  );
 
   if (actions.length === 0) return null;
 

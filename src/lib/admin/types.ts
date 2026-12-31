@@ -1,6 +1,6 @@
 import type { ArticleContent } from "@/lib/api/articles";
 import type { ServiceApprovalStatus, ServiceRecord } from "@/lib/api/services";
-import type { AppRole } from "@/lib/auth/roles";
+import type { StaffRole } from "@/lib/auth/roles";
 
 export type ContentStatus = ServiceApprovalStatus;
 
@@ -25,6 +25,8 @@ export interface ReviewMeta {
   publishedAt: string | null;
   updatedAt: string;
   updatedBy: string | null;
+  /** Staff who can't approve this item, because they worked on it. */
+  contributors: string[];
 }
 
 export type AdminService = ServiceRecord & ReviewMeta;
@@ -58,31 +60,63 @@ export const ADMIN_ERROR_CODES = [
   "invalid_transition",
   "slug_taken",
   "slug_locked",
-  "self_role_change",
+  "own_content",
+  "own_account",
+  "email_taken",
+  "staff_inactive",
+  "staff_active",
+  "staff_access_removed",
+  "password_change_required",
+  "wrong_password",
+  "same_password",
+  "weak_password",
   "validation",
   "unauthenticated",
   "invalid_token",
   "unavailable",
   "auth_unavailable",
   "auth_not_configured",
-  "users_not_configured",
+  "staff_not_configured",
 ] as const;
 
 export type AdminErrorCode = (typeof ADMIN_ERROR_CODES)[number];
 
-/** The backend lists at most this many users; the rest are found by searching. */
-export const MAX_LISTED_USERS = 100;
-
-export type SignInMethod = "email" | "nafath" | "anonymous";
-
-export interface AdminUser {
+/** A staff account. Patients are separate accounts and never listed in the admin panel. */
+export interface StaffMember {
   id: string;
   fullName: string;
   email: string | null;
-  role: AppRole;
-  signInMethods: SignInMethod[];
+  role: StaffRole;
+  isActive: boolean;
+  mustChangePassword: boolean;
+}
+
+/** The password is only ever sent once, in the answer to the request that created it. */
+export type StaffWithPassword = StaffMember & { temporaryPassword: string };
+
+export interface StaffEvent {
+  id: number;
+  staffName: string | null;
+  action: "added" | "role_changed" | "password_reset" | "removed" | "restored" | "deleted";
+  oldRole: StaffRole | null;
+  newRole: StaffRole | null;
+  /** Null when the change was made directly in the database. */
+  actorName: string | null;
   createdAt: string;
 }
+
+export interface AddStaffInput {
+  fullName: string;
+  email: string;
+  role: StaffRole;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export const MIN_STAFF_PASSWORD_LENGTH = 10;
 
 export interface ContentCounts {
   services: Record<ContentStatus, number>;

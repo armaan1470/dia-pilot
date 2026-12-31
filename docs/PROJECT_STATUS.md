@@ -53,15 +53,21 @@ So far the connected version was only tested with a stand-in login server.
 - [ ] **Patient and guest:** chat works, `/admin` is blocked, and only approved content is visible.
 - [ ] **Signed out:** chat and admin are refused.
 
-### 3.2 User list and role changes: built, needs the live key
+### 3.2 Staff accounts: built, needs the live key
 
-Ahmad built the backend (`GET /admin/users`, `PUT /admin/users/:id/role`) and connected the Users screen. It was only tested against a stand-in for Supabase. To use it with the live project:
+Staff and patients are now separate accounts (31 December 2026). This replaces the Users screen.
 
-- [ ] Run `supabase/migrations/20261229000000_user_roles_service_access.sql` in the Supabase SQL Editor.
-- [ ] Set `SUPABASE_SERVICE_ROLE_KEY` in the **backend** environment only. It bypasses all row security, so never put it in the frontend or in git.
-- [ ] Sign in as an admin, open Users, and change a test account's role and back. Check that `granted_by` is filled in.
+- Patients register in the app and can never become staff. Staff are added by an admin under **Staff** and can only use the admin panel. Signing in on either login page takes them there.
+- A new staff member gets a temporary password, which the admin passes on. It opens nothing until they choose their own.
+- Removing someone, or changing their role, works at once: the backend checks the staff list on every admin request.
+- Nobody can approve content they wrote or submitted, even after a change of role.
+- Every change to staff is kept in a history.
 
-Admins can't change their own role. A role change reaches the user's token at the next refresh, up to 1 hour later, or after signing out and in.
+To use it with the live project:
+
+- [ ] Run `20261229000000_user_roles_service_access.sql` and then `20261231000000_staff_accounts.sql` in the Supabase SQL Editor.
+- [ ] Set `SUPABASE_SERVICE_ROLE_KEY` in the **backend** environment only. **The whole admin panel now needs it**, not just this screen. It bypasses all row security, so never put it in the frontend or in git.
+- [ ] Sign in as an admin, open Staff, add a test account, sign in with it, and remove it again.
 
 ### 3.3 Published articles for patients: done
 
@@ -71,7 +77,7 @@ The Documents screen lists published articles and opens them. The sample documen
 
 Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `main` early: if Render deploys it automatically, chat stops working on the live app.
 
-1. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on Render.
+1. Run the two Supabase files from 3.2, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on Render.
 2. Check Render's start command. The build creates `dist/src/main.js`; `npm run start:prod` now points to it.
 3. Run the database migration on the live database.
 4. Release the backend and frontend together, with `NEXT_PUBLIC_ADMIN_MOCK` off.
@@ -94,8 +100,8 @@ Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `m
 | Profile | Real data | Invented numbers removed |
 | Safety rules (`/admin/safety`) | Built on the Phase 3 branch, not deployed | Create, edit, review, and try a message. Opened from the admin overview |
 | Analytics (`/admin/analytics`) | Built on the Phase 3 branch, not deployed | Usage, risk levels, topics, ratings, and recent high-risk messages without names or text |
-| Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles, approval and users use the API. Users needs the service role key (3.2) |
-| Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat |
+| Admin panel (`/admin`) | Connected to the backend, not deployed | Services, articles, approval and staff use the API. All of it needs the service role key (3.2) |
+| Admin / Clinical Reviewer roles | Working | `/admin` tested with mock mode off, using a real Admin and a real Clinical Reviewer. Signed-out users go to login; patients and guests go to chat; staff can't open the patient app |
 
 ## 5. Done since 26 December
 
