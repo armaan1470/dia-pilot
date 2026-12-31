@@ -13,6 +13,8 @@ const PUBLIC_ROUTES = [
   "/onboarding",
   "/privacy",
   "/help",
+  // Stays open during a signed-in session: the last step signs the user in.
+  "/forgot-password",
 ];
 
 const AUTH_ROUTES = ["/login", "/register"];

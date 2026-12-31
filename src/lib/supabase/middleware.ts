@@ -10,6 +10,8 @@ const PUBLIC_ROUTES = [
   "/onboarding",
   "/privacy",
   "/help",
+  // Stays open during a signed-in session: the last step signs the user in.
+  "/forgot-password",
 ];
 
 // Routes strictly for authentication

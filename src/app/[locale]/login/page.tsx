@@ -12,8 +12,9 @@ import { SecondaryButton } from "@/components/buttons/secondary-button";
 import { TextInput } from "@/components/inputs/text-input";
 import { PasswordInput } from "@/components/inputs/password-input";
 import { FieldGroup } from "@/components/ui/field";
+import { FormError } from "@/components/feedback/form-error";
 import { useAuthStore } from "@/lib/auth/auth-store";
-import { User, ArrowRight, AlertCircle } from "lucide-react";
+import { User, ArrowRight } from "lucide-react";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -124,12 +125,7 @@ export default function LoginScreen() {
             </p>
           </div>
 
-          {authError && (
-            <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2 leading-relaxed">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>{authError}</span>
-            </div>
-          )}
+          {authError && <FormError>{authError}</FormError>}
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5">
             <FieldGroup className="gap-3.5">
@@ -162,12 +158,12 @@ export default function LoginScreen() {
                   )}
                 />
                 <div className="flex justify-end mt-1">
-                  <button
-                    type="button"
+                  <Link
+                    href="/forgot-password"
                     className="text-xs font-semibold text-brand-teal hover:text-brand-cyan transition-colors cursor-pointer"
                   >
                     {t("forgotPassword")}
-                  </button>
+                  </Link>
                 </div>
               </div>
             </FieldGroup>

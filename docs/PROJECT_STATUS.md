@@ -82,7 +82,8 @@ Do this after 3.1 passes. **Keep this order**, and don't merge the backend to `m
 | Feature | Status | Notes |
 |---|---|---|
 | Splash, language, onboarding | Built | |
-| Login | Working | Checked with a real account in both languages. "Forgot password" is postponed |
+| Login | Working | Checked with a real account in both languages |
+| Forgot password (`/forgot-password`) | Built, email not set up | Tested with simulated Supabase replies. Real emails need the setup in `supabase/README.md` |
 | Registration, guest mode | Built | Registration was checked with simulated Supabase replies; both still need a real run in the app |
 | AI chat | Built, uses the real backend | Sends the login token. Has copy and "New chat". 👍 / 👎 are on the Phase 3 branch. Messages are lost on refresh |
 | Services list and detail | Built, uses the real backend | Loading, error with retry, no results and not found are all handled |
@@ -143,7 +144,7 @@ These are app and login tasks outside the admin panel.
 - [ ] Save the notification and privacy switches, and make "Request deletion" work. Agree on where this is stored first.
 - [ ] Fix the Help answer that says users can edit their diagnosis in Profile. They can't.
 - [ ] **Consent screen** before the first chat. It is in the original scope but was never built. Confirm with the project lead before starting.
-- [ ] **Forgot password** (postponed). It needs a request screen and a "set new password" screen. The second must open without a session, so add it to `PUBLIC_ROUTES` in `src/lib/supabase/middleware.ts` and `src/components/providers/auth-provider.tsx`, and to the redirect URLs in Supabase.
+- [ ] **Forgot password:** the screens are built. Set up the Gmail sender and the email template (`supabase/README.md`), then test with a real email. Move to Resend once we own a domain.
 
 If email confirmation is ever turned on, registration will also need a "check your email" screen and another way to create the profile, because new users would have no session yet.
 

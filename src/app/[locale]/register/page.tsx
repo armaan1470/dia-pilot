@@ -14,13 +14,14 @@ import { DatePicker } from "@/components/inputs/date-picker";
 import { BackButton } from "@/components/navigation/back-button";
 import { CustomCheckbox } from "@/components/ui/custom-checkbox";
 import { FieldGroup } from "@/components/ui/field";
+import { FormError } from "@/components/feedback/form-error";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { User, ArrowRight, ChevronDown, AlertCircle } from "lucide-react";
+import { User, ArrowRight, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { cn } from "@/lib/utils";
 
@@ -392,12 +393,7 @@ export default function RegisterScreen() {
             </form>
           ) : (
             <form onSubmit={form2.handleSubmit(onStep2Submit)} className="flex flex-col gap-3.5">
-              {authError && (
-                <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2 leading-relaxed">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  <span>{authError}</span>
-                </div>
-              )}
+              {authError && <FormError>{authError}</FormError>}
               <FieldGroup className="gap-3.5">
                 {/* Mobile Number */}
                 <Controller

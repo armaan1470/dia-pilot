@@ -90,9 +90,8 @@
     "agreeTerms": "I agree to the Terms of Service and Privacy Policy",
     "signUp": "Sign Up",
     "verifyOtp": "Verify Code",
-    "otpSubtitle": "Enter the 4-digit code sent to",
     "resendCode": "Resend Code",
-    "resendIn": "Resend in",
+    "resendIn": "Resend in {seconds}s",
     "createAccountTitle": "Create Account",
     "step1Of2": "Step 1 of 2",
     "step2Of2": "Step 2 of 2",
@@ -134,7 +133,8 @@
       "passwordMin": "Password must be at least 6 characters",
       "confirmPasswordRequired": "Please confirm your password",
       "passwordMismatch": "Passwords do not match",
-      "termsRequired": "Please agree to the Terms of Service & Privacy Policy"
+      "termsRequired": "Please agree to the Terms of Service & Privacy Policy",
+      "codeLength": "Enter the {count}-digit code"
     },
     "errors": {
       "invalidCredentials": "Invalid login credentials. Please check your email and password.",
@@ -155,7 +155,34 @@
       "GB": "UK",
       "US": "USA"
     },
-    "tagline": "AI-Powered Diabetes Care Companion"
+    "tagline": "AI-Powered Diabetes Care Companion",
+    "reset": {
+      "title": "Reset password",
+      "step": "Step {step} of {total}",
+      "emailTitle": "Forgot your password?",
+      "emailSubtitle": "Enter your account email and we'll send you a code to set a new password.",
+      "sendCode": "Send code",
+      "codeTitle": "Check your email",
+      "codeSubtitle": "If <email></email> has an account, we sent it a {count}-digit code. Check your spam folder too.",
+      "code": "Code",
+      "passwordTitle": "Set a new password",
+      "passwordSubtitle": "You'll be signed out on your other devices.",
+      "newPassword": "NEW PASSWORD",
+      "savePassword": "Save password",
+      "doneTitle": "Password changed",
+      "doneSignedIn": "You're signed in with your new password.",
+      "doneSignIn": "Sign in with your new password.",
+      "continue": "Continue",
+      "errors": {
+        "sendFailed": "We couldn't send the code. Please try again later.",
+        "rateLimited": "Too many attempts. Please wait a minute and try again.",
+        "codeInvalid": "This code is wrong or has expired. Try again or request a new one.",
+        "samePassword": "Choose a password different from your current one.",
+        "weakPassword": "This password is too weak. Choose a stronger one.",
+        "sessionExpired": "This reset has expired. Go back and request a new code.",
+        "failed": "Something went wrong. Check your connection and try again."
+      }
+    }
   },
   "dashboard": {
     "greeting": "Hello",
