@@ -1,3 +1,4 @@
+
 # DiaPilot frontend
 
 Mobile Next.js frontend for DiaPilot, with Arabic and English chat and service discovery.
